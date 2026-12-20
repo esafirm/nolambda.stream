@@ -4,7 +4,6 @@ import Image from './Image'
 import CustomLink from './Link'
 import TOCInline from './TOCInline'
 import Pre from './Pre'
-import { BlogNewsletterForm } from './NewsletterForm'
 
 // Import layouts using ES module syntax
 import PostLayout from '../layouts/PostLayout'
@@ -33,7 +32,6 @@ export const MDXComponents = {
   TOCInline,
   a: CustomLink,
   pre: Pre,
-  BlogNewsletterForm: BlogNewsletterForm,
   wrapper: ({ components, layout, ...rest }: MDXWrapperProps) => {
     const Layout = useMemo(() => {
       if (!layout) return null

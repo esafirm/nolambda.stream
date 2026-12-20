@@ -6,12 +6,12 @@ Based on this template: https://vercel.com/templates/next.js/tailwind-css-starte
 
 I rarely update this blog, so for reminder here are important file if you need to update soemthing
 
-| File                | Description       |
-| ------------------- | ----------------- |
-| `data/posts`        | Blog post         |
-| `data/authors`      | Author profile    |
-| `headerNavLinks.js` | Header navigation |
-| `siteMetadata.js`   | Site metadata     |
+| File                     | Description       |
+| ------------------------ | ----------------- |
+| `data/posts`             | Blog post         |
+| `data/authors`           | Author profile    |
+| `data/headerNavLinks.js` | Header navigation |
+| `data/siteMetadata.ts`   | Site metadata     |
 
 ### Development
 
