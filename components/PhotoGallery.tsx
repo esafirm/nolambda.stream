@@ -6,6 +6,9 @@ interface TravelPhoto {
   location: string
 }
 
+// Google Photos URLs end in a size param like =w2400. Ask for the size we need.
+const sized = (url: string, width: number) => url.replace(/=w\d+[^/=]*$/, `=w${width}`)
+
 interface PhotoGalleryProps {
   photos: TravelPhoto[]
 }
@@ -56,7 +59,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ photos }) => {
             className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <img
-              src={photo.url}
+              src={sized(photo.url, 800)}
               alt={photo.caption}
               className="h-full w-full object-cover transition-all duration-500 group-hover:scale-110"
               loading="lazy"
@@ -140,7 +143,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ photos }) => {
             onKeyDown={(e) => e.stopPropagation()}
           >
             <img
-              src={photos[selectedIndex].url.replace('w=800', 'w=1600')}
+              src={sized(photos[selectedIndex].url, 2400)}
               alt={photos[selectedIndex].caption}
               className="max-h-[85vh] max-w-full rounded-lg object-contain shadow-2xl"
             />
