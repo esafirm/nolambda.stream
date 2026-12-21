@@ -1,7 +1,24 @@
 ---
 title: 'Talks & Workshops'
 layout: 'PostSimple'
+date: '2026-12-21'
 ---
+
+- <strong>DevFest GDG Bandung 2026</strong>, 19 Dec 2026 - <a href="https://tickets.gdgbandung.com/devfest-gdg-bandung-2026">Engineers Design Now, Designers Code Now. Good Luck.</a> (with Antonius Ryonathan Purwanto)
+
+- <strong>AI in Action: Ask Me Anything</strong>, 3 Dec 2026 - <a href="https://luma.com/jup5r81g">AI coding workflow / ADE panel</a> (online)
+
+- <strong>Menolak Ngantor</strong>, 28 Oct 2026 - <a href="https://menolakngantor.fyi/events">Strategi Tembus Remote Work Global</a> (online sharing session)
+
+- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://menolakngantor.fyi/events">Road to FIRE &amp; Kerja Waras di Luar Kubikel</a> (online webinar)
+
+- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://menolakngantor.fyi/events">WFC &amp; Sharing: Eksplorasi AI Assistant untuk Daily Coding</a> (Kuningan, Jakarta)
+
+- <strong>Growth Talks x Menolak Ngantor</strong>, 11 Jun 2026 - <a href="https://luma.com/x00htzpt">Bekerja Remote, Berkarya Global</a> (online)
+
+- <strong>Menolak Ngantor</strong>, 16 May 2026 - <a href="https://luma.com/e4sj759u">Ngobrol Agak Serius: Real-World AI Agent Usage for Mobile App Development</a> (online)
+
+- <strong>BandungDev Tech Meetup: Mobile Android &amp; iOS</strong>, 31 Jul 2025 - <a href="https://luma.com/mi2fxo64">Talk show panel</a> (BLOCK71 Bandung)
 
 - <strong>Techbinar II, Binus Bandung</strong>, 25 Nov 2023 - <a href="https://docs.google.com/presentation/d/1tlcVrrQSW8Y8aXS-TV0433RBXvnQSYAEugfK5OXfYjk/edit?usp=sharing">Adventures in Android Engineering: A Glimpse into the Future</a>
 
@@ -26,11 +43,11 @@ layout: 'PostSimple'
 
 - <strong>Bhinneka Sharing Session</strong>, Des 2020 - <a href="https://docs.google.com/presentation/d/1xrBk7TxDz7BdqAl-SHD6asFxhXKn9H6uRy8-SIwUlqg/edit?usp=sharing">CI/CD in Mobile App Development</a>
 
-- <strong>Binus International DSC, Android Adeventure Quest</strong>, Nov 2020 - <a href="https://docs.google.com/presentation/d/191t4A6sisOlnQH_t1wKMA9NSf7Ew-gye8IvkdGuVSLY/edit?usp=sharing">Android App Development in 2020</a>
+- <strong>Binus International DSC, Android Adventure Quest</strong>, Nov 2020 - <a href="https://docs.google.com/presentation/d/191t4A6sisOlnQH_t1wKMA9NSf7Ew-gye8IvkdGuVSLY/edit?usp=sharing">Android App Development in 2020</a>
 
 - <strong>Devfest 2020 Jakarta</strong>, Oct 17, 2020 - <a href="https://www.youtube.com/watch?v=tEHWD-KEh6k">Crisis to Change - How to create your own opportunities and building your developer career now in this situation</a>
 
-- <strong>Bukalapak Android Guild</strong>, Sept 25, 2020 - <a href="https://docs.google.com/presentation/d/1zNjmNUtyIxyyu_pzVoZ6RYyMBzpzClKicxw-qbC35k4/edit?usp=sharing">Socket Programmig for Fun and Profit</a>
+- <strong>Bukalapak Android Guild</strong>, Sept 25, 2020 - <a href="https://docs.google.com/presentation/d/1zNjmNUtyIxyyu_pzVoZ6RYyMBzpzClKicxw-qbC35k4/edit?usp=sharing">Socket Programming for Fun and Profit</a>
 
 - <strong>Bangkit</strong>, June 2020 - <a href="https://docs.google.com/presentation/d/1R031q20Kjbrej0GBiV88uO8SWohotmK-m7ZN0vnCuP4/edit?usp=sharing">Image Classification with TFLite</a>
 
@@ -56,6 +73,6 @@ layout: 'PostSimple'
 
 - <strong>ADB Meetup #3</strong>, December 08, 2017 - <a href="https://speakerdeck.com/esafirm/exploring-view-base-application-with-conductor">Exploring View-Base Application with Conductor</a>
 
-- <strong>ADB Meetup #1</strong>, November 01, 2016 - <a href="https://cdn.rawgit.com/esafirm/esafirm.github.io/ghost-do/slide-intro-rn.html#/">Introduction to React Native</a>
+- <strong>ADB Meetup #1</strong>, November 01, 2016 - <a href="https://raw.githack.com/esafirm/esafirm.github.io/ghost-do/slide-intro-rn.html#/">Introduction to React Native</a>
 
 - <strong>Dycode</strong>, October 23 2015 - <a href="https://speakerdeck.com/esafirm/introduction-to-rxjava-for-android">Introduction to RxJava for Android</a>
