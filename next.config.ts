@@ -10,7 +10,7 @@ const ContentSecurityPolicy = `
   script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://*.disqus.com https://*.disquscdn.com;
   style-src 'self' 'unsafe-inline' https://*.disquscdn.com;
   img-src * blob: data:;
-  media-src 'none';
+  media-src 'self';
   connect-src *;
   font-src 'self';
   frame-src https://disqus.com https://*.disqus.com
