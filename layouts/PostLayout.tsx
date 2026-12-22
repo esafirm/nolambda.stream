@@ -20,9 +20,7 @@ interface PostLayoutProps {
 
 const editUrl = (fileName: string) => `${siteMetadata.siteRepo}/blob/main/data/posts/${fileName}`
 const discussUrl = (slug: string) =>
-  `https://mobile.twitter.com/search?q=${encodeURIComponent(
-    `${siteMetadata.siteUrl}/posts/${slug}`
-  )}`
+  `https://x.com/search?q=${encodeURIComponent(`${siteMetadata.siteUrl}/posts/${slug}`)}`
 
 const postDateTemplate: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -113,8 +111,8 @@ export default function PostLayout({
             <div className="divide-y divide-gray-200 dark:divide-gray-700 xl:col-span-3 xl:row-span-2 xl:pb-0">
               <div className="prose max-w-none pb-8 pt-10 dark:prose-dark">{children}</div>
               <div className="pb-6 pt-6 text-sm text-gray-700 dark:text-gray-300">
-                <Link href={discussUrl(slug)} rel="nofollow">
-                  {'Discuss on Twitter'}
+                <Link href={discussUrl(slug)} rel="nofollow noopener noreferrer">
+                  {'Discuss on X'}
                 </Link>
                 {` • `}
                 <Link href={editUrl(fileName)}>{'View on GitHub'}</Link>

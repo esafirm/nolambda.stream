@@ -21,7 +21,7 @@ interface PostSimpleProps {
 }
 
 const editUrl = (sourcePath: string) => `${siteMetadata.siteRepo}/blob/main/${sourcePath}`
-const discussUrl = (url: string) => `https://mobile.twitter.com/search?q=${encodeURIComponent(url)}`
+const discussUrl = (url: string) => `https://x.com/search?q=${encodeURIComponent(url)}`
 
 const postDateTemplate: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -116,8 +116,8 @@ export default function PostSimple({
             <div className="divide-y divide-gray-200 dark:divide-gray-700 xl:col-span-3 xl:row-span-2 xl:pb-0">
               <div className="prose max-w-none pb-8 pt-10 dark:prose-dark">{children}</div>
               <div className="pb-6 pt-6 text-sm text-gray-700 dark:text-gray-300">
-                <Link href={discussUrl(pageUrl)} rel="nofollow">
-                  {'Discuss on Twitter'}
+                <Link href={discussUrl(pageUrl)} rel="nofollow noopener noreferrer">
+                  {'Discuss on X'}
                 </Link>
                 {` • `}
                 <Link href={editUrl(sourcePath || `data/posts/${fileName}`)}>
