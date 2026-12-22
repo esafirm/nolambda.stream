@@ -1,16 +1,13 @@
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' })
+import { askGemini } from './gemini'
+
+export default async function handler(request, env) {
+  if (request.method !== 'POST') {
+    return Response.json({ error: 'Method not allowed' }, { status: 405 })
   }
 
-  const { prompt, type } = req.body
+  const { prompt, type } = await request.json()
   if (!prompt) {
-    return res.status(400).json({ error: 'Prompt is required' })
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY not configured' })
+    return Response.json({ error: 'Prompt is required' }, { status: 400 })
   }
 
   const parsePrompt = `You are a financial data parser. Parse the user's expense data into structured JSON.
@@ -50,40 +47,24 @@ Example output:
   const systemPrompt = type === 'grill' ? grillPrompt : parsePrompt
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${prompt}` }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
-        }),
-      }
-    )
-
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('Gemini API error:', response.status, errorText)
-      return res.status(response.status).json({ error: 'Gemini API error', details: errorText })
+    const { text, error } = await askGemini(`${systemPrompt}\n\n${prompt}`, env)
+    if (error) {
+      return error
     }
-
-    const data = await response.json()
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || ''
 
     const jsonMatch = text.match(/\[[\s\S]*?\]/)
     if (jsonMatch) {
       try {
         const parsed = JSON.parse(jsonMatch[0])
-        return res.status(200).json(type === 'grill' ? { questions: parsed } : parsed)
+        return Response.json(type === 'grill' ? { questions: parsed } : parsed)
       } catch (e) {
         // fall through
       }
     }
 
-    return res.status(200).json({ text })
+    return Response.json({ text })
   } catch (error) {
     console.error('Expense API error:', error)
-    return res.status(500).json({ error: error.message || 'Internal server error' })
+    return Response.json({ error: error.message || 'Internal server error' }, { status: 500 })
   }
 }

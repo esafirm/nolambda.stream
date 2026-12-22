@@ -1,62 +1,43 @@
+import { askGemini } from './gemini'
+
 const cache = new Map()
 const CACHE_TTL = 1000 * 60 * 60
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' })
+export default async function handler(request, env) {
+  if (request.method !== 'POST') {
+    return Response.json({ error: 'Method not allowed' }, { status: 405 })
   }
 
-  const { cityA, cityB, salary } = req.body
+  const { cityA, cityB, salary } = await request.json()
   if (!cityA || !cityB) {
-    return res.status(400).json({ error: 'Both cityA and cityB are required' })
+    return Response.json({ error: 'Both cityA and cityB are required' }, { status: 400 })
   }
 
   const cacheKey = `${cityA.toLowerCase()}|${cityB.toLowerCase()}|${salary || 0}`
   const cached = cache.get(cacheKey)
   if (cached && Date.now() - cached.ts < CACHE_TTL) {
-    return res.status(200).json(cached.data)
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY not configured' })
+    return Response.json(cached.data)
   }
 
   const prompt = buildPrompt(cityA, cityB, salary)
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
-        }),
-      }
-    )
-
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('Gemini API error:', response.status, errorText)
-      return res.status(response.status).json({ error: 'Gemini API error', details: errorText })
+    const { text, error } = await askGemini(prompt, env)
+    if (error) {
+      return error
     }
-
-    const data = await response.json()
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || ''
 
     const jsonMatch = text.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
-      return res.status(500).json({ error: 'Failed to parse AI response' })
+      return Response.json({ error: 'Failed to parse AI response' }, { status: 500 })
     }
 
     const parsed = JSON.parse(jsonMatch[0])
     cache.set(cacheKey, { data: parsed, ts: Date.now() })
-    return res.status(200).json(parsed)
+    return Response.json(parsed)
   } catch (error) {
     console.error('Cost of living API error:', error)
-    return res.status(500).json({ error: error.message || 'Internal server error' })
+    return Response.json({ error: error.message || 'Internal server error' }, { status: 500 })
   }
 }
 

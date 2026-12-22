@@ -1,0 +1,10 @@
+/tools/portfolio-progress https://menolakngantor.fyi/portfolio-progress 308
+/linkedin https://www.linkedin.com/in/esa-firman-01b8096b/ 307
+/github https://www.github.com/esafirm 307
+
+# Tags that were renamed or dropped
+/tags/tech /tags 308
+/tags/gastby /tags/gatsby 308
+/tags/android-development /tags/android 308
+/tags/gastby/* /tags/gatsby/:splat 308
+/tags/android-development/* /tags/android/:splat 308

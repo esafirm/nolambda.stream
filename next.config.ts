@@ -1,79 +1,30 @@
 import createBundleAnalyzer from '@next/bundle-analyzer'
+import type { NextConfig } from 'next'
 
 const withBundleAnalyzer = createBundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 })
 
-// You might need to insert additional domains in script-src if you are using external services
-const ContentSecurityPolicy = `
-  default-src 'self';
-  script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://*.disqus.com https://*.disquscdn.com;
-  style-src 'self' 'unsafe-inline' https://*.disquscdn.com;
-  img-src * blob: data:;
-  media-src 'self';
-  connect-src *;
-  font-src 'self';
-  frame-src https://disqus.com https://*.disqus.com
-`
+const isDev = process.env.NODE_ENV === 'development'
 
-const securityHeaders = [
-  // https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
-  {
-    key: 'Content-Security-Policy',
-    value: ContentSecurityPolicy.replace(/\n/g, ''),
-  },
-  // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy
-  {
-    key: 'Referrer-Policy',
-    value: 'strict-origin-when-cross-origin',
-  },
-  // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options
-  {
-    key: 'X-Frame-Options',
-    value: 'DENY',
-  },
-  // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
-  {
-    key: 'X-Content-Type-Options',
-    value: 'nosniff',
-  },
-  // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-DNS-Prefetch-Control
-  {
-    key: 'X-DNS-Prefetch-Control',
-    value: 'on',
-  },
-  // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
-  {
-    key: 'Strict-Transport-Security',
-    value: 'max-age=31536000; includeSubDomains',
-  },
-  // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Feature-Policy
-  {
-    key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=()',
-  },
-]
-
-export default withBundleAnalyzer({
+// Production is a static export served by Cloudflare. Headers and redirects live in
+// public/_headers and public/_redirects, and the API routes in worker/.
+const nextConfig: NextConfig = {
+  ...(isDev
+    ? {
+        // `pnpm dev:api` serves the API routes on this port
+        async rewrites() {
+          return [{ source: '/api/:path*', destination: 'http://localhost:8787/api/:path*' }]
+        },
+      }
+    : { output: 'export' }),
   reactStrictMode: true,
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: securityHeaders,
-      },
-    ]
-  },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'github.com',
-      },
-    ],
+    // A static export has no server to resize images
+    unoptimized: true,
   },
-  webpack: (config, { dev, isServer }) => {
+  webpack: (config) => {
     config.module.rules.push({
       test: /\.svg$/,
       use: ['@svgr/webpack'],
@@ -90,41 +41,6 @@ export default withBundleAnalyzer({
       },
     },
   },
-  async redirects() {
-    return [
-      // Tags that were renamed or dropped
-      {
-        source: '/tags/gastby/:path*',
-        destination: '/tags/gatsby/:path*',
-        permanent: true,
-      },
-      {
-        source: '/tags/android-development/:path*',
-        destination: '/tags/android/:path*',
-        permanent: true,
-      },
-      {
-        source: '/tags/tech',
-        destination: '/tags',
-        permanent: true,
-      },
-      {
-        source: '/tools/portfolio-progress',
-        destination: 'https://menolakngantor.fyi/portfolio-progress',
-        permanent: true,
-      },
-      {
-        source: '/linkedin',
-        destination: 'https://www.linkedin.com/in/esa-firman-01b8096b/',
-        permanent: false,
-        basePath: false,
-      },
-      {
-        source: '/github',
-        destination: 'https://www.github.com/esafirm',
-        permanent: false,
-        basePath: false,
-      },
-    ]
-  },
-})
+}
+
+export default withBundleAnalyzer(nextConfig)

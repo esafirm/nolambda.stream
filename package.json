@@ -4,14 +4,16 @@
   "version": "1.5.6",
   "private": true,
   "scripts": {
-    "start": "next start",
+    "start": "wrangler dev",
     "dev": "next dev -H 0.0.0.0 -p 3500 --webpack",
+    "dev:api": "mkdir -p out && wrangler dev --port 8787",
     "dev:expose": "concurrently \"pnpm run dev\" \"lt --port 3500\"",
     "dev:tunnel": "lt --port 3500",
-    "build": "next build && node ./scripts/generate-sitemap",
-    "serve": "next start",
+    "build": "next build && node ./scripts/generate-sitemap && cp -R public/. out/",
+    "serve": "wrangler dev",
+    "deploy": "pnpm build && wrangler deploy",
     "analyze": "cross-env ANALYZE=true next build",
-    "lint": "eslint --fix pages components lib layouts scripts",
+    "lint": "eslint --fix pages components lib layouts scripts worker",
     "prepare": "husky install"
   },
   "dependencies": {
@@ -62,7 +64,8 @@
     "localtunnel": "^2.0.2",
     "prettier": "^2.5.1",
     "prettier-plugin-tailwindcss": "^0.1.4",
-    "typescript": "^5.6"
+    "typescript": "^5.6",
+    "wrangler": "^4.176.1"
   },
   "lint-staged": {
     "*.+(js|jsx|ts|tsx)": [

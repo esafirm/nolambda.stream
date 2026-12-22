@@ -43,3 +43,7 @@ yarn-error.log*
 
 # typescript
 tsconfig.tsbuildinfo
+
+# cloudflare
+/.wrangler/
+.dev.vars*

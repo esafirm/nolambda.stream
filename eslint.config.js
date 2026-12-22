@@ -12,7 +12,7 @@ const eslintConfig = [
   js.configs.recommended,
   // Ignore patterns
   {
-    ignores: ['node_modules/**', '.next/**', 'next-env.d.ts'],
+    ignores: ['node_modules/**', '.next/**', 'out/**', '.wrangler/**', 'next-env.d.ts'],
   },
   // JavaScript/JSX files
   {

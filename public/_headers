@@ -1,0 +1,20 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://*.disqus.com https://*.disquscdn.com; style-src 'self' 'unsafe-inline' https://*.disquscdn.com; img-src * blob: data:; media-src 'self'; connect-src *; font-src 'self'; frame-src https://disqus.com https://*.disqus.com
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  X-DNS-Prefetch-Control: on
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Filenames here are hashed, so they never change
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Filenames here aren't hashed, so cache for a day and refresh in the background
+/static/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Keep the test address out of search results
+https://:project.:account.workers.dev/*
+  X-Robots-Tag: noindex
