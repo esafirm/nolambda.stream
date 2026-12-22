@@ -3,6 +3,8 @@ import fs from 'fs'
 import path from 'path'
 import { load } from 'js-yaml'
 import PhotoGallery from '@/components/PhotoGallery'
+import { PageSEO } from '@/components/SEO'
+import siteMetadata from '@/data/siteMetadata'
 
 interface Place {
   name: string
@@ -143,6 +145,10 @@ const WorldChecks: React.FC<WorldChecksProps> = ({ nations, provinces, members }
 
   return (
     <div className="min-h-screen">
+      <PageSEO
+        title={`Wanderlist - ${siteMetadata.author}`}
+        description="Tracking the places we've been and the adventures ahead."
+      />
       <style>{`
         @keyframes jumpy {
           0%, 100% { transform: translateY(0); }
