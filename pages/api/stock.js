@@ -38,6 +38,11 @@ export default async function handler(req, res) {
     }
 
     const meta = result.meta
+
+    // Cache successful lookups on Netlify for a minute. "durable" shares the copy across edge
+    // nodes. Browsers always revalidate, so a price isn't held for a second minute there.
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
+    res.setHeader('Netlify-CDN-Cache-Control', 'public, durable, max-age=60')
     return res.status(200).json({
       ticker: cleanTicker.replace('.JK', ''),
       symbol: meta.symbol,
