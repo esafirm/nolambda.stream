@@ -80,20 +80,20 @@ const getFlagEmoji = (countryCode: string) => {
 const colorMap: Record<string, { ring: string; bg: string; text: string; border: string }> = {
   'indigo-500': {
     ring: 'ring-indigo-500',
-    bg: 'bg-indigo-500',
-    text: 'text-indigo-500',
+    bg: 'bg-indigo-600',
+    text: 'text-indigo-600 dark:text-indigo-500',
     border: 'border-indigo-500',
   },
   'pink-500': {
     ring: 'ring-pink-500',
-    bg: 'bg-pink-500',
-    text: 'text-pink-500',
+    bg: 'bg-pink-600',
+    text: 'text-pink-600 dark:text-pink-500',
     border: 'border-pink-500',
   },
   'green-500': {
     ring: 'ring-green-500',
-    bg: 'bg-green-500',
-    text: 'text-green-500',
+    bg: 'bg-green-700',
+    text: 'text-green-700 dark:text-green-500',
     border: 'border-green-500',
   },
 }
@@ -238,7 +238,7 @@ const WorldChecks: React.FC<WorldChecksProps> = ({ nations, provinces, members }
                     >
                       {member.name}
                     </p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                    <p className="text-xs text-gray-500">
                       {member.visited?.world?.length || 0} countries &middot;{' '}
                       {member.visited?.indonesia?.length || 0} provinces
                     </p>

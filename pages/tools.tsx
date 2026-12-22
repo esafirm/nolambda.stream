@@ -202,7 +202,7 @@ export default function Tools() {
                     </p>
                   </div>
                 </div>
-                <div className="mt-6 flex items-center text-sm font-semibold text-primary-500 group-hover:text-primary-600 dark:group-hover:text-primary-400">
+                <div className="mt-6 flex items-center text-sm font-semibold text-primary-700 group-hover:text-primary-800 dark:text-primary-500 dark:group-hover:text-primary-400">
                   Open Tool
                   <svg
                     xmlns="http://www.w3.org/2000/svg"

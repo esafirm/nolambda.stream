@@ -98,7 +98,7 @@ export default function PostLayout({
                           {author.twitter && (
                             <Link
                               href={author.twitter}
-                              className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+                              className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400"
                             >
                               {author.twitter.replace('https://twitter.com/', '@')}
                             </Link>
@@ -142,7 +142,7 @@ export default function PostLayout({
                         <h2 className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
                           Previous Article
                         </h2>
-                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400">
+                        <div className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400">
                           <Link href={`/posts/${prev.slug}`}>{prev.title}</Link>
                         </div>
                       </div>
@@ -152,7 +152,7 @@ export default function PostLayout({
                         <h2 className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
                           Next Article
                         </h2>
-                        <div className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400">
+                        <div className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400">
                           <Link href={`/posts/${next.slug}`}>{next.title}</Link>
                         </div>
                       </div>
@@ -163,7 +163,7 @@ export default function PostLayout({
               <div className="pt-4 xl:pt-8">
                 <Link
                   href="/posts"
-                  className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+                  className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400"
                 >
                   &larr; Back to the blog
                 </Link>
