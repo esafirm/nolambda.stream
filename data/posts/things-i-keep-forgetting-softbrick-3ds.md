@@ -1,7 +1,7 @@
 ---
 title: Things I Keep Forgetting - Softbrick in 3DS
 date: '2025-10-20'
-tags: ['3DS', 'Hardwarde']
+tags: ['3DS', 'Hardware']
 draft: false
 summary: My 3DS that installed with CFW got a softbrick problem, and I got it multiple times. Yet, I keep forgetting how to fix it
 ---

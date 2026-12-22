@@ -1,35 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/router'
 import Link from './Link'
 import headerNavLinks from '@/data/headerNavLinks'
+import isActivePath from '@/lib/utils/isActivePath'
 
 const MobileNav = () => {
   const [navShow, setNavShow] = useState(false)
+  const { asPath } = useRouter()
 
-  const onToggleNav = () => {
-    setNavShow((status) => {
-      if (status) {
-        document.body.style.overflow = 'auto'
-      } else {
-        // Prevent scrolling
-        document.body.style.overflow = 'hidden'
-      }
-      return !status
-    })
-  }
+  // Lock page scroll while open, close on Escape, always restore on close/unmount
+  useEffect(() => {
+    if (!navShow) return
+    const onKey = (e) => e.key === 'Escape' && setNavShow(false)
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [navShow])
+
+  // Close after navigating, including back/forward
+  useEffect(() => setNavShow(false), [asPath])
 
   return (
     <div className="sm:hidden">
       <button
         type="button"
-        className="ml-1 mr-1 h-8 w-8 rounded py-1"
-        aria-label="Toggle Menu"
-        onClick={onToggleNav}
+        className="ml-1 flex h-10 w-10 items-center justify-center rounded-md"
+        aria-label="Open menu"
+        aria-expanded={navShow}
+        aria-controls="mobile-nav"
+        onClick={() => setNavShow(true)}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           fill="currentColor"
-          className="text-gray-900 dark:text-gray-100"
+          className="h-6 w-6 text-gray-900 dark:text-gray-100"
         >
           <path
             fillRule="evenodd"
@@ -39,22 +47,23 @@ const MobileNav = () => {
         </svg>
       </button>
       <div
-        className={`fixed left-0 top-0 z-10 h-full w-full transform bg-gray-200 opacity-95 duration-300 ease-in-out dark:bg-gray-800 ${
-          navShow ? 'translate-x-0' : 'translate-x-full'
+        id="mobile-nav"
+        className={`fixed inset-0 z-40 transform bg-white transition-transform duration-300 ease-in-out dark:bg-gray-900 ${
+          navShow ? 'translate-x-0' : 'invisible translate-x-full'
         }`}
       >
-        <div className="flex justify-end">
+        <div className="flex justify-end px-4 py-6">
           <button
             type="button"
-            className="mr-5 mt-11 h-8 w-8 rounded"
-            aria-label="Toggle Menu"
-            onClick={onToggleNav}
+            className="flex h-10 w-10 items-center justify-center rounded-md"
+            aria-label="Close menu"
+            onClick={() => setNavShow(false)}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
               fill="currentColor"
-              className="text-gray-900 dark:text-gray-100"
+              className="h-6 w-6 text-gray-900 dark:text-gray-100"
             >
               <path
                 fillRule="evenodd"
@@ -64,18 +73,24 @@ const MobileNav = () => {
             </svg>
           </button>
         </div>
-        <nav className="fixed mt-8 h-full">
-          {headerNavLinks.map((link) => (
-            <div key={link.title} className="px-12 py-4">
+        <nav aria-label="Mobile" className="px-8">
+          {[{ href: '/', title: 'Home' }, ...headerNavLinks].map((link) => {
+            const active = isActivePath(asPath, link.href)
+            return (
               <Link
+                key={link.title}
                 href={link.href}
-                className="text-2xl font-bold tracking-widest text-gray-900 dark:text-gray-100"
-                onClick={onToggleNav}
+                aria-current={active ? 'page' : undefined}
+                className={`block border-b border-gray-100 py-4 text-2xl font-bold tracking-tight dark:border-gray-800 ${
+                  active
+                    ? 'text-primary-700 dark:text-primary-500'
+                    : 'text-gray-900 dark:text-gray-100'
+                }`}
               >
                 {link.title}
               </Link>
-            </div>
-          ))}
+            )
+          })}
         </nav>
       </div>
     </div>

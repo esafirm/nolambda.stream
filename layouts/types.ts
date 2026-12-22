@@ -1,5 +1,5 @@
 // Type for layout names
-export type LayoutName = 'PostLayout' | 'PostSimple' | 'AuthorLayout' | 'ListLayout'
+export type LayoutName = 'PostLayout' | 'PostSimple' | 'AuthorLayout' | 'ListLayout' | 'PageLayout'
 
 export interface FrontMatter {
   title: string

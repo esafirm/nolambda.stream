@@ -9,9 +9,10 @@ import PostLayout from '../layouts/PostLayout'
 import PostSimple from '../layouts/PostSimple'
 import AuthorLayout from '../layouts/AuthorLayout'
 import ListLayout from '../layouts/ListLayout'
+import PageLayout from '../layouts/PageLayout'
 
 // Type for layout names
-export type LayoutName = 'PostLayout' | 'PostSimple' | 'AuthorLayout' | 'ListLayout'
+export type LayoutName = 'PostLayout' | 'PostSimple' | 'AuthorLayout' | 'ListLayout' | 'PageLayout'
 
 // Layout registry - using the imported components directly
 const layoutRegistry = {
@@ -19,6 +20,7 @@ const layoutRegistry = {
   PostSimple,
   AuthorLayout,
   ListLayout,
+  PageLayout,
 } as Record<string, React.FC>
 
 type MDXWrapperProps = {

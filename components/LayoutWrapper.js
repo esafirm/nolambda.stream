@@ -1,5 +1,7 @@
+import { useRouter } from 'next/router'
 import siteMetadata from '@/data/siteMetadata'
 import headerNavLinks from '@/data/headerNavLinks'
+import isActivePath from '@/lib/utils/isActivePath'
 import Link from './Link'
 import SectionContainer from './SectionContainer'
 import Footer from './Footer'
@@ -7,43 +9,52 @@ import MobileNav from './MobileNav'
 import ThemeSwitch from './ThemeSwitch'
 
 const LayoutWrapper = ({ children }) => {
+  const { asPath } = useRouter()
+
   return (
     <SectionContainer>
-      <div className="flex h-screen flex-col justify-between">
-        <header className="flex items-center justify-between py-10">
-          <div>
-            <Link href="/" aria-label={siteMetadata.headerTitle}>
-              <div className="flex items-center justify-between">
-                {/* <div className="mr-3">
-                  <Logo />
-                </div> */}
-                {typeof siteMetadata.headerTitle === 'string' ? (
-                  <div className="hidden h-6 text-2xl font-semibold sm:block">
-                    {siteMetadata.headerTitle}
-                  </div>
-                ) : (
-                  siteMetadata.headerTitle
-                )}
-              </div>
-            </Link>
-          </div>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary-700 focus:px-4 focus:py-2 focus:text-white"
+      >
+        Skip to content
+      </a>
+      <div className="flex min-h-screen flex-col justify-between">
+        <header className="flex items-center justify-between py-6 sm:py-10">
+          <Link
+            href="/"
+            aria-label={`${siteMetadata.headerTitle}, home`}
+            className="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100 sm:text-2xl"
+          >
+            {siteMetadata.headerTitle}
+          </Link>
           <div className="flex items-center text-base leading-5">
-            <div className="hidden sm:block">
-              {headerNavLinks.map((link) => (
-                <Link
-                  key={link.title}
-                  href={link.href}
-                  className="p-1 font-medium text-gray-900 dark:text-gray-100 sm:p-4"
-                >
-                  {link.title}
-                </Link>
-              ))}
-            </div>
+            <nav aria-label="Main" className="hidden sm:flex sm:items-center sm:gap-1">
+              {headerNavLinks.map((link) => {
+                const active = isActivePath(asPath, link.href)
+                return (
+                  <Link
+                    key={link.title}
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`rounded-md px-3 py-2 font-medium transition-colors ${
+                      active
+                        ? 'text-primary-700 dark:text-primary-500'
+                        : 'text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100'
+                    }`}
+                  >
+                    {link.title}
+                  </Link>
+                )
+              })}
+            </nav>
             <ThemeSwitch />
             <MobileNav />
           </div>
         </header>
-        <main className="mb-auto">{children}</main>
+        <main id="main-content" className="mb-auto">
+          {children}
+        </main>
         <Footer />
       </div>
     </SectionContainer>

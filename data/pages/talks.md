@@ -1,6 +1,7 @@
 ---
 title: 'Talks & Workshops'
-layout: 'PostSimple'
+layout: 'PageLayout'
+summary: 'Conference talks, meetups and workshops I have given, newest first.'
 date: '2026-12-21'
 ---
 
@@ -8,15 +9,15 @@ date: '2026-12-21'
 
 - <strong>AI in Action: Ask Me Anything</strong>, 3 Dec 2026 - <a href="https://luma.com/jup5r81g">AI coding workflow / ADE panel</a> (online)
 
-- <strong>Menolak Ngantor</strong>, 28 Oct 2026 - <a href="https://menolakngantor.fyi/events">Strategi Tembus Remote Work Global</a> (online sharing session)
+- <strong>Menolak Ngantor</strong>, 28 Oct 2026 - <a href="https://www.youtube.com/@menolakngantor/streams">Strategi Tembus Remote Work Global</a> (online sharing session)
 
-- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://menolakngantor.fyi/events">Road to FIRE &amp; Kerja Waras di Luar Kubikel</a> (online webinar)
+- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://www.youtube.com/@menolakngantor/streams">Road to FIRE &amp; Kerja Waras di Luar Kubikel</a> (online webinar)
 
-- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://menolakngantor.fyi/events">WFC &amp; Sharing: Eksplorasi AI Assistant untuk Daily Coding</a> (Kuningan, Jakarta)
+- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://www.youtube.com/@menolakngantor/streams">WFC &amp; Sharing: Eksplorasi AI Assistant untuk Daily Coding</a> (Kuningan, Jakarta)
 
-- <strong>Growth Talks x Menolak Ngantor</strong>, 11 Jun 2026 - <a href="https://luma.com/x00htzpt">Bekerja Remote, Berkarya Global</a> (online)
+- <strong>Growth Talks x Menolak Ngantor</strong>, 11 Jun 2026 - <a href="https://www.youtube.com/watch?v=k_se7jIwncI">Bekerja Remote, Berkarya Global</a> (online)
 
-- <strong>Menolak Ngantor</strong>, 16 May 2026 - <a href="https://luma.com/e4sj759u">Ngobrol Agak Serius: Real-World AI Agent Usage for Mobile App Development</a> (online)
+- <strong>Menolak Ngantor</strong>, 16 May 2026 - <a href="https://www.youtube.com/watch?v=rch4SDgYhlk">Ngobrol Agak Serius: Real-World AI Agent Usage for Mobile App Development</a> (online)
 
 - <strong>BandungDev Tech Meetup: Mobile Android &amp; iOS</strong>, 31 Jul 2025 - <a href="https://luma.com/mi2fxo64">Talk show panel</a> (BLOCK71 Bandung)
 

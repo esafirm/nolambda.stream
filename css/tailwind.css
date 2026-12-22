@@ -23,3 +23,19 @@ input:-webkit-autofill,
 input:-webkit-autofill:focus {
   transition: background-color 600000s 0s, color 600000s 0s;
 }
+
+/* Visible keyboard focus everywhere, without showing rings on mouse clicks */
+:focus-visible {
+  outline: 2px solid theme('colors.primary.500');
+  outline-offset: 2px;
+}
+
+/* Keep in-page anchors (headings, #comment) clear of the top edge */
+html {
+  scroll-padding-top: 1.5rem;
+}
+
+::selection {
+  background-color: theme('colors.primary.100');
+  color: theme('colors.primary.900');
+}
