@@ -7,7 +7,7 @@ date: '2026-12-21'
 
 - <strong>DevFest GDG Bandung 2026</strong>, 19 Dec 2026 - <a href="https://tickets.gdgbandung.com/devfest-gdg-bandung-2026">Engineers Design Now, Designers Code Now. Good Luck.</a> (with Antonius Ryonathan Purwanto)
 
-- <strong>AI in Action: Ask Me Anything</strong>, 3 Dec 2026 - <a href="https://luma.com/jup5r81g">AI coding workflow / ADE panel</a> (online)
+- <strong>AI in Action: Ask Me Anything</strong>, 3 Dec 2026 - <a href="https://www.youtube.com/watch?v=THYQm_mIg_c">AI coding workflow / ADE panel</a> (online)
 
 - <strong>Menolak Ngantor</strong>, 28 Oct 2026 - <a href="https://www.youtube.com/@menolakngantor/streams">Strategi Tembus Remote Work Global</a> (online sharing session)
 
