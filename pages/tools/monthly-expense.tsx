@@ -4,7 +4,7 @@ import ToolHeader from '@/components/ToolHeader'
 import siteMetadata from '@/data/siteMetadata'
 import Link from '@/components/Link'
 
-type Mode = 'select' | 'import' | 'qna' | 'results'
+type Mode = 'select' | 'qna' | 'results'
 
 type ExpenseEntry = {
   category: string
@@ -24,7 +24,7 @@ type ChatMessage = {
   text: string
 }
 
-type QnaPhase = 'greeting' | 'questioning' | 'grill-prompt' | 'grilling' | 'done'
+type QnaPhase = 'greeting' | 'questioning' | 'done'
 
 const formatIDR = (num: number) =>
   new Intl.NumberFormat('id-ID', {
@@ -328,21 +328,11 @@ export default function MonthlyExpense() {
       return []
     }
   })
-  const [importText, setImportText] = useState('')
-  const [isAnalyzing, setIsAnalyzing] = useState(false)
-  const [analyzeError, setAnalyzeError] = useState('')
-  const [parsedExpenses, setParsedExpenses] = useState<
-    { category: string; amount: number }[] | null
-  >(null)
-
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [inputValue, setInputValue] = useState('')
   const [qnaPhase, setQnaPhase] = useState<QnaPhase>('greeting')
   const [currentQIndex, setCurrentQIndex] = useState(0)
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([])
-  const [isGrilling, setIsGrilling] = useState(false)
-  const [grillQuestions, setGrillQuestions] = useState<Question[]>([])
-  const [grillQIndex, setGrillQIndex] = useState(0)
   const [isEditingExpenses, setIsEditingExpenses] = useState(false)
 
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -354,10 +344,10 @@ export default function MonthlyExpense() {
   }, [messages])
 
   useEffect(() => {
-    if (qnaPhase === 'questioning' || qnaPhase === 'grilling') {
+    if (qnaPhase === 'questioning') {
       inputRef.current?.focus()
     }
-  }, [qnaPhase, currentQIndex, grillQIndex])
+  }, [qnaPhase, currentQIndex])
 
   useEffect(() => {
     try {
@@ -366,13 +356,6 @@ export default function MonthlyExpense() {
       /* empty */
     }
   }, [expenses])
-
-  function startImport() {
-    setMode('import')
-    setAnalyzeError('')
-    setParsedExpenses(null)
-    setImportText('')
-  }
 
   function startQna() {
     setMode('qna')
@@ -392,68 +375,11 @@ export default function MonthlyExpense() {
     } else {
       msgs.push({
         role: 'assistant',
-        text: "It looks like we already have all the data we need from your import. Want me to do a deeper analysis? Click 'Grill me' below or skip to results.",
+        text: "You've already covered every category. Here's your expense breakdown.",
       })
-      setQnaPhase('grill-prompt')
+      setQnaPhase('done')
     }
     setMessages(msgs)
-  }
-
-  async function handleAnalyze() {
-    if (!importText.trim()) return
-    setIsAnalyzing(true)
-    setAnalyzeError('')
-
-    try {
-      const res = await fetch('/api/ai/expense', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: importText.trim(), type: 'parse' }),
-      })
-
-      if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.error || 'Failed to analyze')
-      }
-
-      const data = await res.json()
-
-      if (data.error) throw new Error(data.error)
-
-      if (Array.isArray(data) && data.length > 0) {
-        setParsedExpenses(
-          data.map((d: { category: string; amount: number }) => ({
-            category: d.category,
-            amount: Math.round(d.amount),
-          }))
-        )
-      } else {
-        setAnalyzeError('Could not parse the data. Try a different format.')
-      }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Something went wrong'
-      setAnalyzeError(message)
-    } finally {
-      setIsAnalyzing(false)
-    }
-  }
-
-  function handleImportConfirm() {
-    if (!parsedExpenses) return
-    const newExpenses: ExpenseEntry[] = parsedExpenses.map((e) => ({
-      category: e.category,
-      amount: e.amount,
-      group: assignGroup(e.category),
-    }))
-    setExpenses((prev) => [...prev, ...newExpenses])
-    startQna()
-  }
-
-  function handleParsedEdit(index: number, value: string) {
-    if (!parsedExpenses) return
-    const next = [...parsedExpenses]
-    next[index] = { ...next[index], amount: parseIndonesianNumber(value) }
-    setParsedExpenses(next)
   }
 
   function handleChatSubmit(e: React.FormEvent) {
@@ -462,11 +388,7 @@ export default function MonthlyExpense() {
     if (!val) return
     setInputValue('')
 
-    if (qnaPhase === 'questioning') {
-      handleQuestionAnswer(val)
-    } else if (qnaPhase === 'grilling') {
-      handleGrillAnswer(val)
-    }
+    handleQuestionAnswer(val)
   }
 
   function handleQuestionAnswer(val: string) {
@@ -497,52 +419,14 @@ export default function MonthlyExpense() {
         ])
       }, 300)
     } else {
-      setQnaPhase('grill-prompt')
+      setQnaPhase('done')
       setTimeout(() => {
         setMessages((prev) => [
           ...prev,
           {
             role: 'assistant',
-            text: "Great, that's all my questions! Want me to analyze your spending and ask some personalized follow-up questions?",
+            text: "Great, that's all my questions! Here's your expense breakdown.",
           },
-        ])
-      }, 300)
-    }
-  }
-
-  function handleGrillAnswer(val: string) {
-    const q = grillQuestions[grillQIndex]
-    const isSkip = val.toLowerCase() === 'skip'
-    const { amount: num, isYearly } = isSkip ? { amount: 0, isYearly: false } : evalAnswer(val)
-
-    lastAnswerAddedRef.current = num > 0
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: 'user',
-        text: isSkip ? 'Skipped' : formatIDR(num) + (isYearly ? '/bln' : ''),
-      },
-    ])
-
-    if (num > 0) {
-      setExpenses((prev) => [...prev, { category: q.subcategory, amount: num, group: q.group }])
-    }
-
-    const nextIndex = grillQIndex + 1
-    if (nextIndex < grillQuestions.length) {
-      setGrillQIndex(nextIndex)
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          { role: 'assistant', text: grillQuestions[nextIndex].question },
-        ])
-      }, 300)
-    } else {
-      setQnaPhase('done')
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          { role: 'assistant', text: "Excellent! Here's your complete expense breakdown." },
         ])
       }, 300)
     }
@@ -561,72 +445,7 @@ export default function MonthlyExpense() {
       lastAnswerAddedRef.current = false
     }
 
-    if (qnaPhase === 'questioning') {
-      setCurrentQIndex((prev) => Math.max(0, prev - 1))
-    } else if (qnaPhase === 'grilling') {
-      setGrillQIndex((prev) => Math.max(0, prev - 1))
-    }
-  }
-
-  async function handleGrillMe() {
-    setIsGrilling(true)
-    const expenseSummary = expenses.map((e) => `${e.category}: ${formatIDR(e.amount)}`).join(', ')
-
-    try {
-      const res = await fetch('/api/ai/expense', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: expenseSummary, type: 'grill' }),
-      })
-
-      if (!res.ok) throw new Error('Failed')
-
-      const data = await res.json()
-      const qs = data.questions
-
-      if (Array.isArray(qs) && qs.length > 0) {
-        const mapped: Question[] = qs.map(
-          (q: { question: string; context?: string }, i: number) => ({
-            id: `grill-${i}`,
-            subcategory: q.context || 'Other',
-            group: q.context || 'Other',
-            question: q.question,
-          })
-        )
-
-        setGrillQuestions(mapped)
-        setGrillQIndex(0)
-        setQnaPhase('grilling')
-
-        if (mode === 'results') {
-          setMode('qna')
-          setMessages([
-            { role: 'assistant', text: 'Let me ask you a few personalized follow-up questions:' },
-            { role: 'assistant', text: mapped[0].question },
-          ])
-        } else {
-          setMessages((prev) => [
-            ...prev,
-            { role: 'assistant', text: 'Great questions! Let me ask:' },
-            { role: 'assistant', text: mapped[0].question },
-          ])
-        }
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          { role: 'assistant', text: "Nothing more to ask! Here's your expense breakdown." },
-        ])
-        setQnaPhase('done')
-      }
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: "Couldn't generate questions. Let's move to results!" },
-      ])
-      setQnaPhase('done')
-    } finally {
-      setIsGrilling(false)
-    }
+    setCurrentQIndex((prev) => Math.max(0, prev - 1))
   }
 
   function calcGroupTotals() {
@@ -672,14 +491,8 @@ export default function MonthlyExpense() {
     setMode('select')
     setExpenses([])
     setMessages([])
-    setParsedExpenses(null)
-    setImportText('')
-    setAnalyzeError('')
     setQnaPhase('greeting')
     setCurrentQIndex(0)
-    setGrillQuestions([])
-    setGrillQIndex(0)
-    setIsGrilling(false)
     setIsEditingExpenses(false)
     lastAnswerAddedRef.current = false
     try {
@@ -700,7 +513,7 @@ export default function MonthlyExpense() {
     <>
       <PageSEO
         title={`Monthly Expense Calculator - ${siteMetadata.author}`}
-        description="Track and analyze your monthly expenses. Import from spreadsheets or answer a few questions to get a complete breakdown of your spending."
+        description="Track and analyze your monthly expenses. Answer a few questions to get a complete breakdown of your spending."
       />
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
         <ToolHeader
@@ -708,12 +521,11 @@ export default function MonthlyExpense() {
           back={
             mode === 'select'
               ? undefined
-              : { label: 'Choose another input method', onClick: () => setMode('select') }
+              : { label: 'Back to start', onClick: () => setMode('select') }
           }
           description={
             {
-              select: 'Choose how you want to enter your expenses.',
-              import: 'Paste your expense data for AI analysis.',
+              select: 'Answer a few questions to see where your money goes.',
               qna: 'Answer a few questions about your spending.',
               results: 'Your monthly spending at a glance.',
             }[mode]
@@ -742,7 +554,7 @@ export default function MonthlyExpense() {
                         View Details
                       </button>
                       <button
-                        onClick={startImport}
+                        onClick={startQna}
                         className="rounded-xl border border-gray-300 px-5 py-2 text-sm font-medium text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-800"
                       >
                         Add More
@@ -772,155 +584,49 @@ export default function MonthlyExpense() {
                   </div>
                 </div>
               )}
-              <div className="grid gap-6 sm:grid-cols-2">
-                <ModeCard
-                  icon={
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-10 w-10"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
-                      />
-                    </svg>
-                  }
-                  title="Import Data"
-                  desc="Paste your expense records from Excel, CSV, or notes. AI will parse and organize them."
-                  badge="Paste & Analyze"
-                  onClick={startImport}
-                />
-                <ModeCard
-                  icon={
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-10 w-10"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"
-                      />
-                    </svg>
-                  }
-                  title="Chat with me"
-                  desc="Answer a few guided questions about your spending categories one at a time."
-                  badge="Interactive Q&A"
-                  onClick={startQna}
-                />
-              </div>
-            </div>
-          )}
-
-          {mode === 'import' && (
-            <div className="mx-auto max-w-2xl space-y-6">
-              {!parsedExpenses ? (
-                <div className="space-y-4">
-                  <textarea
-                    value={importText}
-                    onChange={(e) => setImportText(e.target.value)}
-                    placeholder={`Paste your expense data here...\n\nExample:\nRent: Rp 5.000.000\nElectricity: Rp 500.000\nGroceries: Rp 1.500.000\nTransport: Rp 1.200.000\nInsurance: Rp 400.000\n\nTip: supports Indonesian notation (76jt, 500rb, 1,5jt)`}
-                    rows={10}
-                    className="block w-full rounded-xl border border-gray-300 bg-white p-4 text-sm text-gray-900 transition-all placeholder:text-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:focus:border-primary-500"
-                  />
-                  {analyzeError && <p className="text-sm text-red-500">{analyzeError}</p>}
-                  <button
-                    onClick={handleAnalyze}
-                    disabled={isAnalyzing || !importText.trim()}
-                    className="rounded-xl bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-50"
+              <ModeCard
+                icon={
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-10 w-10"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
                   >
-                    {isAnalyzing ? 'Analyzing...' : 'Analyze with AI'}
-                  </button>
-                  <p className="text-xs leading-relaxed text-gray-400">
-                    Supports: Excel/CSV copy-paste, structured notes, Indonesian format (Rp
-                    5.000.000). AI extracts categories and normalizes to monthly amounts.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                    <div className="border-b border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                        Parsed Expenses
-                      </span>
-                    </div>
-                    <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                      {parsedExpenses.map((e, i) => (
-                        <div key={i} className="flex items-center gap-3 px-4 py-3">
-                          <span className="min-w-0 flex-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-                            {e.category}
-                          </span>
-                          <div className="relative w-40">
-                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2 text-xs text-gray-400">
-                              Rp
-                            </span>
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              value={formatNum(e.amount)}
-                              onChange={(e) => handleParsedEdit(i, e.target.value)}
-                              className="block w-full rounded-lg border border-gray-200 bg-white py-1.5 pl-8 pr-2.5 text-right text-sm text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex gap-3">
-                    <button
-                      onClick={handleImportConfirm}
-                      className="rounded-xl bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800"
-                    >
-                      Looks good — Continue
-                    </button>
-                    <button
-                      onClick={() => setParsedExpenses(null)}
-                      className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-800"
-                    >
-                      Re-analyze
-                    </button>
-                  </div>
-                </div>
-              )}
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"
+                    />
+                  </svg>
+                }
+                title="Chat with me"
+                desc="Answer a few guided questions about your spending categories one at a time."
+                badge="Interactive Q&A"
+                onClick={startQna}
+              />
             </div>
           )}
 
           {mode === 'qna' && (
             <div className="mx-auto max-w-2xl">
               <div className="mb-4 flex items-center gap-3">
-                {(qnaPhase === 'questioning' || qnaPhase === 'grilling') && (
+                {qnaPhase === 'questioning' && (
                   <>
                     <span className="text-xs font-medium text-gray-400">
-                      {qnaPhase === 'questioning'
-                        ? `Question ${Math.min(currentQIndex + 1, activeQuestions.length)} of ${
-                            activeQuestions.length
-                          }`
-                        : `Follow-up ${grillQIndex + 1} of ${grillQuestions.length}`}
+                      Question {Math.min(currentQIndex + 1, activeQuestions.length)} of{' '}
+                      {activeQuestions.length}
                     </span>
                     <div className="h-1 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                       <div
                         className="h-full rounded-full bg-primary-500 transition-all duration-300"
                         style={{
-                          width:
-                            qnaPhase === 'questioning'
-                              ? `${(currentQIndex / Math.max(activeQuestions.length, 1)) * 100}%`
-                              : `${(grillQIndex / Math.max(grillQuestions.length, 1)) * 100}%`,
+                          width: `${(currentQIndex / Math.max(activeQuestions.length, 1)) * 100}%`,
                         }}
                       />
                     </div>
                   </>
-                )}
-                {qnaPhase === 'grill-prompt' && (
-                  <span className="text-xs font-medium text-amber-500">Grill Mode Available</span>
                 )}
                 {qnaPhase === 'done' && (
                   <span className="text-xs font-medium text-emerald-500">Complete</span>
@@ -945,7 +651,7 @@ export default function MonthlyExpense() {
                               : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
                           }`}
                         >
-                          {msg.role === 'assistant' ? 'AI' : 'U'}
+                          {msg.role === 'assistant' ? 'Q' : 'U'}
                         </div>
                       )}
                       <div
@@ -964,7 +670,7 @@ export default function MonthlyExpense() {
                         <span className="flex-1">{msg.text}</span>
                         {msg.role === 'user' &&
                           i === lastUserMsgIndex &&
-                          (qnaPhase === 'questioning' || qnaPhase === 'grilling') && (
+                          qnaPhase === 'questioning' && (
                             <button
                               onClick={handleEditLastAnswer}
                               className="shrink-0 rounded-md p-1 text-white/60 transition-colors hover:bg-white/20 hover:text-white"
@@ -987,7 +693,7 @@ export default function MonthlyExpense() {
                 <div ref={chatEndRef} />
               </div>
 
-              {(qnaPhase === 'questioning' || qnaPhase === 'grilling') && (
+              {qnaPhase === 'questioning' && (
                 <form onSubmit={handleChatSubmit} className="flex gap-2">
                   <input
                     ref={inputRef}
@@ -1006,30 +712,6 @@ export default function MonthlyExpense() {
                     Send
                   </button>
                 </form>
-              )}
-
-              {qnaPhase === 'grill-prompt' && (
-                <div className="flex gap-3">
-                  <button
-                    onClick={handleGrillMe}
-                    disabled={isGrilling}
-                    className="rounded-xl bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800 disabled:opacity-50"
-                  >
-                    {isGrilling ? 'Thinking...' : 'Grill me'}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setQnaPhase('done')
-                      setMessages((prev) => [
-                        ...prev,
-                        { role: 'assistant', text: "Alright! Here's your expense breakdown." },
-                      ])
-                    }}
-                    className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-800"
-                  >
-                    Skip — See Results
-                  </button>
-                </div>
               )}
 
               {qnaPhase === 'done' && (
@@ -1105,16 +787,6 @@ export default function MonthlyExpense() {
                     Fill Missing Categories
                   </button>
                 )}
-                <button
-                  onClick={() => {
-                    setMode('qna')
-                    handleGrillMe()
-                  }}
-                  disabled={isGrilling}
-                  className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-800 disabled:opacity-50"
-                >
-                  {isGrilling ? 'Thinking...' : 'AI Grill Mode'}
-                </button>
                 <Link
                   href="/tools/fire-calculator"
                   className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-600 transition-all hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-800"
