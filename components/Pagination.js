@@ -8,29 +8,29 @@ export default function Pagination({ totalPages, currentPage }) {
     <div className="space-y-2 pb-8 pt-6 md:space-y-5">
       <nav className="flex justify-between">
         {!prevPage && (
-          <button rel="previous" className="cursor-auto disabled:opacity-50" disabled={!prevPage}>
+          <span aria-disabled="true" className="cursor-auto opacity-50">
             Previous
-          </button>
+          </span>
         )}
         {prevPage && (
           <Link
             href={currentPage - 1 === 1 ? `/posts/` : `/posts/page/${currentPage - 1}`}
-            legacyBehavior
+            rel="prev"
           >
-            <button rel="previous">Previous</button>
+            Previous
           </Link>
         )}
         <span>
           {currentPage} of {totalPages}
         </span>
         {!nextPage && (
-          <button rel="next" className="cursor-auto disabled:opacity-50" disabled={!nextPage}>
+          <span aria-disabled="true" className="cursor-auto opacity-50">
             Next
-          </button>
+          </span>
         )}
         {nextPage && (
-          <Link href={`/posts/page/${currentPage + 1}`} legacyBehavior>
-            <button rel="next">Next</button>
+          <Link href={`/posts/page/${currentPage + 1}`} rel="next">
+            Next
           </Link>
         )}
       </nav>

@@ -41,13 +41,12 @@ export async function getStaticProps({ params }) {
 }
 
 export default function Blog({ post, authorDetails, prev, next }) {
-  const { mdxSource, toc, frontMatter } = post
+  const { mdxSource, frontMatter } = post
 
   return (
     <>
       <MDXLayoutRenderer
         layout={frontMatter.layout || DEFAULT_LAYOUT}
-        toc={toc}
         mdxSource={mdxSource}
         frontMatter={frontMatter}
         authorDetails={authorDetails}

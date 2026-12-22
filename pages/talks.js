@@ -14,6 +14,8 @@ export default function About({ authorDetails }) {
       layout={frontMatter.layout}
       mdxSource={mdxSource}
       frontMatter={frontMatter}
+      canonicalPath="/talks"
+      sourcePath="data/pages/talks.md"
     />
   )
 }

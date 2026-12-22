@@ -15,14 +15,13 @@ interface PostSimpleProps {
   authorDetails?: Author[]
   next?: PostNav
   prev?: PostNav
+  canonicalPath?: string
+  sourcePath?: string
   children: ReactNode
 }
 
-const editUrl = (fileName: string) => `${siteMetadata.siteRepo}/blob/master/data/posts/${fileName}`
-const discussUrl = (slug: string) =>
-  `https://mobile.twitter.com/search?q=${encodeURIComponent(
-    `${siteMetadata.siteUrl}/posts/${slug}`
-  )}`
+const editUrl = (sourcePath: string) => `${siteMetadata.siteRepo}/blob/main/${sourcePath}`
+const discussUrl = (url: string) => `https://mobile.twitter.com/search?q=${encodeURIComponent(url)}`
 
 const postDateTemplate: Intl.DateTimeFormatOptions = {
   weekday: 'long',
@@ -36,20 +35,23 @@ export default function PostSimple({
   authorDetails,
   next,
   prev,
+  canonicalPath,
+  sourcePath,
   children,
 }: PostSimpleProps) {
   const { slug, fileName, date, title, images, tags } = frontMatter
+  const pageUrl = `${siteMetadata.siteUrl}${canonicalPath || `/posts/${slug}`}`
 
   return (
     <SectionContainer>
       <BlogSEO
-        url={`${siteMetadata.siteUrl}/posts/${slug}`}
+        url={pageUrl}
         title={title}
         summary={frontMatter.summary || ''}
         date={date}
         lastmod={date}
         images={images || []}
-        canonicalUrl={`${siteMetadata.siteUrl}/posts/${slug}`}
+        canonicalUrl={pageUrl}
         authorDetails={authorDetails}
       />
       <ScrollTopAndComment />
@@ -114,11 +116,13 @@ export default function PostSimple({
             <div className="divide-y divide-gray-200 dark:divide-gray-700 xl:col-span-3 xl:row-span-2 xl:pb-0">
               <div className="prose max-w-none pb-8 pt-10 dark:prose-dark">{children}</div>
               <div className="pb-6 pt-6 text-sm text-gray-700 dark:text-gray-300">
-                <Link href={discussUrl(slug)} rel="nofollow">
+                <Link href={discussUrl(pageUrl)} rel="nofollow">
                   {'Discuss on Twitter'}
                 </Link>
                 {` • `}
-                <Link href={editUrl(fileName)}>{'View on GitHub'}</Link>
+                <Link href={editUrl(sourcePath || `data/posts/${fileName}`)}>
+                  {'View on GitHub'}
+                </Link>
               </div>
               <Comments frontMatter={frontMatter} />
             </div>

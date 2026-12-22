@@ -18,7 +18,7 @@ interface PostLayoutProps {
   children: React.ReactNode
 }
 
-const editUrl = (fileName: string) => `${siteMetadata.siteRepo}/blob/master/data/posts/${fileName}`
+const editUrl = (fileName: string) => `${siteMetadata.siteRepo}/blob/main/data/posts/${fileName}`
 const discussUrl = (slug: string) =>
   `https://mobile.twitter.com/search?q=${encodeURIComponent(
     `${siteMetadata.siteUrl}/posts/${slug}`

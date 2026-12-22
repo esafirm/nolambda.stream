@@ -1,8 +1,7 @@
-import React, { useMemo, JSX } from 'react'
+import React, { useMemo } from 'react'
 import { getMDXComponent } from 'mdx-bundler/client'
 import Image from './Image'
 import CustomLink from './Link'
-import TOCInline from './TOCInline'
 import Pre from './Pre'
 
 // Import layouts using ES module syntax
@@ -29,7 +28,6 @@ type MDXWrapperProps = {
 
 export const MDXComponents = {
   Image,
-  TOCInline,
   a: CustomLink,
   pre: Pre,
   wrapper: ({ components, layout, ...rest }: MDXWrapperProps) => {
