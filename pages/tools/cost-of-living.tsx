@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react'
 import { PageSEO } from '@/components/SEO'
+import ToolHeader from '@/components/ToolHeader'
 import siteMetadata from '@/data/siteMetadata'
 
 const POPULAR_CITIES = [
@@ -106,7 +107,7 @@ function SvgIcon({ d, className }) {
   )
 }
 
-function CityInput({ value, onChange, placeholder, icon }) {
+function CityInput({ id, label, value, onChange, placeholder, icon }) {
   const [focused, setFocused] = useState(false)
   const [filter, setFilter] = useState('')
   const ref = useRef(null)
@@ -127,6 +128,12 @@ function CityInput({ value, onChange, placeholder, icon }) {
 
   return (
     <div className="relative flex-1" ref={ref}>
+      <label
+        htmlFor={id}
+        className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400"
+      >
+        {label}
+      </label>
       <div className="relative">
         {icon && (
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -140,7 +147,10 @@ function CityInput({ value, onChange, placeholder, icon }) {
             setFilter(e.target.value)
             onChange(e.target.value)
           }}
+          id={id}
+          autoComplete="off"
           onFocus={() => setFocused(true)}
+          onKeyDown={(e) => e.key === 'Escape' && setFocused(false)}
           placeholder={placeholder}
           className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 pl-10 text-sm text-gray-900 shadow-sm transition-colors placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-primary-400"
         />
@@ -342,15 +352,10 @@ export default function CostOfLiving() {
         description="Compare cost of living between cities. Side-by-side analysis of housing, food, transport, and lifestyle costs with purchasing power parity."
       />
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
-        <div className="space-y-2 pb-8 pt-6 md:space-y-5">
-          <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
-            Cost of Living Comparison
-          </h1>
-          <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-            Compare housing, food, transport, and lifestyle costs between two cities. Add your
-            salary to see purchasing power parity.
-          </p>
-        </div>
+        <ToolHeader
+          title="Cost of Living Comparison"
+          description="Compare housing, food, transport, and lifestyle costs between two cities. Add your salary to see purchasing power parity."
+        />
 
         <div className="py-8">
           <div className="mx-auto max-w-4xl">
@@ -359,17 +364,20 @@ export default function CostOfLiving() {
                 <CityInput
                   value={cityA}
                   onChange={setCityA}
+                  id="city-a"
+                  label="City A"
                   placeholder="e.g. Jakarta"
-                  icon="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
+                  icon="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
                 />
                 <button
                   onClick={handleSwap}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-500 transition-colors hover:border-primary-500 hover:text-primary-500 dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary-400 dark:hover:text-primary-400"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full border md:self-end border-gray-300 text-gray-500 transition-colors hover:border-primary-500 hover:text-primary-500 dark:border-gray-600 dark:text-gray-400 dark:hover:border-primary-400 dark:hover:text-primary-400"
                   title="Swap cities"
+                  aria-label="Swap cities"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
+                    className="h-5 w-5 md:rotate-90"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -385,18 +393,25 @@ export default function CostOfLiving() {
                 <CityInput
                   value={cityB}
                   onChange={setCityB}
+                  id="city-b"
+                  label="City B"
                   placeholder="e.g. Singapore"
-                  icon="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
+                  icon="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
                 />
               </div>
 
               <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end">
                 <div className="flex-1">
-                  <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+                  <label
+                    htmlFor="salary"
+                    className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400"
+                  >
                     Your Salary in {cityA || 'City A'} (optional)
                   </label>
                   <input
+                    id="salary"
                     type="text"
+                    inputMode="numeric"
                     value={salary}
                     onChange={(e) => setSalary(e.target.value)}
                     placeholder="e.g. 15000000"
@@ -406,7 +421,7 @@ export default function CostOfLiving() {
                 <button
                   onClick={handleCompare}
                   disabled={loading || !cityA.trim() || !cityB.trim()}
-                  className="flex h-11 items-center gap-2 rounded-lg bg-primary-500 px-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-primary-400"
+                  className="flex h-11 items-center gap-2 rounded-lg bg-primary-700 px-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-primary-600"
                 >
                   {loading ? (
                     <>

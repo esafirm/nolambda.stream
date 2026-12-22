@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { PageSEO } from '@/components/SEO'
+import ToolHeader from '@/components/ToolHeader'
 import siteMetadata from '@/data/siteMetadata'
 import Link from '@/components/Link'
 
@@ -702,40 +703,22 @@ export default function MonthlyExpense() {
         description="Track and analyze your monthly expenses. Import from spreadsheets or answer a few questions to get a complete breakdown of your spending."
       />
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
-        <div className="space-y-2 pb-6 pt-6 md:space-y-5">
-          <div className="flex items-center gap-3">
-            {mode !== 'select' && (
-              <button
-                onClick={() => setMode('select')}
-                className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-            )}
-            <div>
-              <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-5xl md:leading-13">
-                Monthly Expense Calculator
-              </h1>
-              <p className="text-base leading-7 text-gray-500 dark:text-gray-400">
-                {mode === 'select' && 'Choose how you want to enter your expenses.'}
-                {mode === 'import' && 'Paste your expense data for AI analysis.'}
-                {mode === 'qna' && 'Answer a few questions about your spending.'}
-                {mode === 'results' && 'Your monthly spending at a glance.'}
-              </p>
-            </div>
-          </div>
-        </div>
+        <ToolHeader
+          title="Monthly Expense Calculator"
+          back={
+            mode === 'select'
+              ? undefined
+              : { label: 'Choose another input method', onClick: () => setMode('select') }
+          }
+          description={
+            {
+              select: 'Choose how you want to enter your expenses.',
+              import: 'Paste your expense data for AI analysis.',
+              qna: 'Answer a few questions about your spending.',
+              results: 'Your monthly spending at a glance.',
+            }[mode]
+          }
+        />
 
         <div className="py-8">
           {mode === 'select' && (
@@ -754,7 +737,7 @@ export default function MonthlyExpense() {
                     <div className="flex flex-col gap-2">
                       <button
                         onClick={() => setMode('results')}
-                        className="rounded-xl bg-primary-600 px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-primary-700"
+                        className="rounded-xl bg-primary-700 px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-primary-800"
                       >
                         View Details
                       </button>
@@ -853,7 +836,7 @@ export default function MonthlyExpense() {
                   <button
                     onClick={handleAnalyze}
                     disabled={isAnalyzing || !importText.trim()}
-                    className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isAnalyzing ? 'Analyzing...' : 'Analyze with AI'}
                   </button>
@@ -895,7 +878,7 @@ export default function MonthlyExpense() {
                   <div className="flex gap-3">
                     <button
                       onClick={handleImportConfirm}
-                      className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-700"
+                      className="rounded-xl bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800"
                     >
                       Looks good — Continue
                     </button>
@@ -968,7 +951,7 @@ export default function MonthlyExpense() {
                       <div
                         className={`flex items-center gap-1.5 max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                           msg.role === 'user'
-                            ? 'bg-primary-500 text-white'
+                            ? 'bg-primary-700 text-white'
                             : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
                         }`}
                         style={{
@@ -1018,7 +1001,7 @@ export default function MonthlyExpense() {
                   <button
                     type="submit"
                     disabled={!inputValue.trim()}
-                    className="rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-700 disabled:opacity-50"
+                    className="rounded-xl bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800 disabled:opacity-50"
                   >
                     Send
                   </button>
@@ -1030,7 +1013,7 @@ export default function MonthlyExpense() {
                   <button
                     onClick={handleGrillMe}
                     disabled={isGrilling}
-                    className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-700 disabled:opacity-50"
+                    className="rounded-xl bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800 disabled:opacity-50"
                   >
                     {isGrilling ? 'Thinking...' : 'Grill me'}
                   </button>
@@ -1052,7 +1035,7 @@ export default function MonthlyExpense() {
               {qnaPhase === 'done' && (
                 <button
                   onClick={() => setMode('results')}
-                  className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-700"
+                  className="rounded-xl bg-primary-700 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-primary-800"
                 >
                   View My Expense Breakdown
                 </button>

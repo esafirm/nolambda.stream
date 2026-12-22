@@ -4,7 +4,7 @@ import siteMetadata from '@/data/siteMetadata'
 
 const tools = [
   {
-    title: 'WanderList',
+    title: 'Wanderlist',
     description:
       'Track visited and planned countries and Indonesian provinces. Keep a visual history of travels across the world.',
     href: '/wanderlist',

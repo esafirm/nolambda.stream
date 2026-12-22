@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
-import Link from '@/components/Link'
 import { PageSEO } from '@/components/SEO'
+import ToolHeader from '@/components/ToolHeader'
 import siteMetadata from '@/data/siteMetadata'
 
 export default function SahamDca() {
@@ -258,39 +258,10 @@ export default function SahamDca() {
       />
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
         {/* Header */}
-        <div className="space-y-2 pb-8 pt-6 md:space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-5xl md:leading-14">
-                Saham DCA Calculator
-              </h1>
-              <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-                Determine your stock portfolio's new average cost or map out purchases to achieve a
-                target average price.
-              </p>
-            </div>
-            <Link
-              href="/tools"
-              className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 hover:text-primary-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="mr-2 h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                />
-              </svg>
-              Back to Tools
-            </Link>
-          </div>
-        </div>
+        <ToolHeader
+          title="Saham DCA Calculator"
+          description="Work out your new average cost after buying more, or plan the purchases that reach a target average price."
+        />
 
         {/* Interactive Workspace */}
         <div className="py-8">
@@ -330,7 +301,7 @@ export default function SahamDca() {
                   onClick={() => setIsLotMode(true)}
                   className={`rounded-md px-3 py-1 text-xs font-semibold transition-all ${
                     isLotMode
-                      ? 'bg-primary-500 text-white shadow-sm'
+                      ? 'bg-primary-700 text-white shadow-sm'
                       : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
                   }`}
                 >
@@ -340,7 +311,7 @@ export default function SahamDca() {
                   onClick={() => setIsLotMode(false)}
                   className={`rounded-md px-3 py-1 text-xs font-semibold transition-all ${
                     !isLotMode
-                      ? 'bg-primary-500 text-white shadow-sm'
+                      ? 'bg-primary-700 text-white shadow-sm'
                       : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
                   }`}
                 >
@@ -376,7 +347,7 @@ export default function SahamDca() {
                   <button
                     type="submit"
                     disabled={isFetchingStock || !tickerSearch}
-                    className="inline-flex items-center rounded-lg bg-primary-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    className="inline-flex items-center rounded-lg bg-primary-700 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                   >
                     {isFetchingStock ? 'Loading...' : 'Search'}
                   </button>

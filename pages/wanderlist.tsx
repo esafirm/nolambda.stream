@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { load } from 'js-yaml'
 import PhotoGallery from '@/components/PhotoGallery'
+import ToolHeader from '@/components/ToolHeader'
 import { PageSEO } from '@/components/SEO'
 import siteMetadata from '@/data/siteMetadata'
 
@@ -144,7 +145,7 @@ const WorldChecks: React.FC<WorldChecksProps> = ({ nations, provinces, members }
   const indonesiaVisited = new Set(selectedMembers.flatMap((m) => m.visited?.indonesia || [])).size
 
   return (
-    <div className="min-h-screen">
+    <div>
       <PageSEO
         title={`Wanderlist - ${siteMetadata.author}`}
         description="Tracking the places we've been and the adventures ahead."
@@ -160,32 +161,12 @@ const WorldChecks: React.FC<WorldChecksProps> = ({ nations, provinces, members }
         }
       `}</style>
 
-      <div className="mx-auto mb-10 max-w-6xl px-4 pt-8">
-        <div className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400">
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
-            />
-          </svg>
-          Travel Tracker
-        </div>
-        <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-5xl">
-          Wanderlist
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg text-gray-600 dark:text-gray-400">
-          Tracking the places we&apos;ve been and the adventures ahead.
-        </p>
-      </div>
+      <ToolHeader
+        title="Wanderlist"
+        description="Tracking the places we've been and the adventures ahead."
+      />
 
-      <div className="mx-auto max-w-6xl px-4">
+      <div>
         <div className="mb-8">
           <div className="mb-6 flex flex-wrap items-center gap-4">
             {members.map((member) => {
@@ -414,7 +395,7 @@ const WorldChecks: React.FC<WorldChecksProps> = ({ nations, provinces, members }
                     ({worldVisited}/{nations.length})
                   </span>
                 </h2>
-                <div className="max-h-[48rem] space-y-1.5 overflow-y-auto pr-1">
+                <div className="space-y-1.5 lg:max-h-[48rem] lg:overflow-y-auto lg:pr-1">
                   {nations
                     .filter((nation) => {
                       const visited = !!getVisitingMember(nation.code, 'world')
@@ -469,7 +450,7 @@ const WorldChecks: React.FC<WorldChecksProps> = ({ nations, provinces, members }
                     ({indonesiaVisited}/{provinces.length})
                   </span>
                 </h2>
-                <div className="max-h-[48rem] space-y-1.5 overflow-y-auto pr-1">
+                <div className="space-y-1.5 lg:max-h-[48rem] lg:overflow-y-auto lg:pr-1">
                   {provinces
                     .filter((province) => {
                       const visited = !!getVisitingMember(province.code, 'indonesia')

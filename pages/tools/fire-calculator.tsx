@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react'
-import Link from '@/components/Link'
 import { PageSEO } from '@/components/SEO'
+import ToolHeader from '@/components/ToolHeader'
 import siteMetadata from '@/data/siteMetadata'
 
 const formatIDR = (num: number) =>
@@ -528,37 +528,12 @@ export default function FireCalculator() {
         description="Plan your path to Financial Independence and Retire Early (FIRE) with projections customized for Indonesia."
       />
       <div className="divide-y divide-gray-200 dark:divide-gray-700">
-        <div className="space-y-3 pb-5 pt-5 md:pb-6">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-2xl md:text-3xl">
-                FIRE Calculator
-              </h1>
-              <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 sm:text-sm">
-                Plan your Financial Independence journey for Indonesia.
-              </p>
-            </div>
-            <Link
-              href="/tools"
-              className="inline-flex shrink-0 items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 hover:text-primary-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 sm:px-3 sm:py-1.5"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="mr-1 h-3 w-3"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                />
-              </svg>
-              Back
-            </Link>
-          </div>
+        <div className="space-y-6 pb-6 pt-6">
+          <ToolHeader
+            className=""
+            title="FIRE Calculator"
+            description="Plan your Financial Independence journey for Indonesia."
+          />
 
           {/* Collapsible Strategy Selector */}
           <div

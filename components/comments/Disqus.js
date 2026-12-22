@@ -28,7 +28,15 @@ const Disqus = ({ frontMatter }) => {
 
   return (
     <div className="pb-6 pt-6 text-center text-gray-700 dark:text-gray-300">
-      {enableLoadComments && <button onClick={LoadComments}>Load Comments</button>}
+      {enableLoadComments && (
+        <button
+          type="button"
+          onClick={LoadComments}
+          className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-primary-500 hover:text-primary-700 dark:border-gray-700 dark:text-gray-300 dark:hover:border-primary-500 dark:hover:text-primary-400"
+        >
+          Load comments
+        </button>
+      )}
       <div className="disqus-frame" id={COMMENTS_ID} />
     </div>
   )
