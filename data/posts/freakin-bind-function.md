@@ -4,7 +4,7 @@ date: '2017-08-12T12:48:06.0Z'
 draft: false
 category: 'Tech'
 tags:
-  - 'Javascript'
+  - 'JavaScript'
   - 'React'
   - 'React Native'
 summary: 'When i started React Native app development, it started just fine. I love how composition is used rather than inheritance. I prefer…'

@@ -4,8 +4,8 @@ date: '2020-01-19T07:53:17Z'
 draft: false
 category: 'Tech'
 tags:
-  - 'Jacoco'
-  - 'Android Development'
+  - 'JaCoCo'
+  - 'Android'
   - 'Code Coverage'
 summary: 'Easy JaCoCo configuration for your multi module Android projects'
 ---

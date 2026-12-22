@@ -1,7 +1,7 @@
 ---
 title: Things I Keep Forgetting - Behavior in PR from Forked Repository in Github
 date: '2023-09-03'
-tags: ['Github', 'OSS', 'Git']
+tags: ['GitHub', 'OSS', 'Git']
 draft: false
 summary: Getting a Pull Request (PR) from a Forked Repository in Github can be quite confusing. Here I put a note to self about the behavior that apparantly I keep forgetting.
 ---
@@ -11,7 +11,7 @@ apparantly I keep forgetting.
 
 ## Pull Request Editing
 
-You, as an author of the repository where the PR exits, can edit the PR meta data such as the title of the PR, the description, labels, 
+You, as an author of the repository where the PR exits, can edit the PR meta data such as the title of the PR, the description, labels,
 all that sort of things, at will.
 
 But, for the content of the PR itself, there are some rules that you need to follow, such as:
@@ -20,7 +20,7 @@ But, for the content of the PR itself, there are some rules that you need to fol
 
 2. The rest of the process is the same as adding a commit to a new repo, you need to clone it first, create the change, make a commit, push it, and so on. [More info](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/committing-changes-to-a-pull-request-branch-created-from-a-fork)
 
-> My suggestion is, if the PR is critical such as a bug fix and it is not that big, just create a new PR instead of editing the existing one. Yes then can add the contributor name in the [co-author](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors) 
+> My suggestion is, if the PR is critical such as a bug fix and it is not that big, just create a new PR instead of editing the existing one. Yes then can add the contributor name in the [co-author](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors)
 
 ## Workflow/Action Triggering
 

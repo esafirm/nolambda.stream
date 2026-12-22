@@ -4,7 +4,7 @@ date: '2017-12-18T16:20:22.0Z'
 draft: false
 category: 'Tech'
 tags:
-  - 'Tech'
+  - 'JavaScript'
 summary: "On the last ADB meetup, we have a conversation about what framework we usually use in creating a REST API. Then, Adonis.Js is being mentioned. I know Adonis but haven't got a chance to test it, so let's test it now!"
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Deploying Compose Multiplatform Project in Netlify
 date: '2024-03-01'
-tags: ['Github', 'CI/CD', 'Compose MPP']
+tags: ['GitHub', 'CI/CD', 'Compose MPP']
 draft: false
 summary: A brief note on how to deploy Compose Multiplatform project in Netlify
 ---

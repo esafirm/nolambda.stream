@@ -4,7 +4,7 @@ date: '2018-12-01T11:07:05.0Z'
 draft: false
 category: 'Blog'
 tags:
-  - 'Gastby'
+  - 'Gatsby'
   - 'Blog'
   - 'Ghost'
   - 'Netlify'

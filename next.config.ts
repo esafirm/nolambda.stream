@@ -92,6 +92,22 @@ export default withBundleAnalyzer({
   },
   async redirects() {
     return [
+      // Tags that were renamed or dropped
+      {
+        source: '/tags/gastby/:path*',
+        destination: '/tags/gatsby/:path*',
+        permanent: true,
+      },
+      {
+        source: '/tags/android-development/:path*',
+        destination: '/tags/android/:path*',
+        permanent: true,
+      },
+      {
+        source: '/tags/tech',
+        destination: '/tags',
+        permanent: true,
+      },
       {
         source: '/tools/portfolio-progress',
         destination: 'https://menolakngantor.fyi/portfolio-progress',

@@ -4,7 +4,7 @@ date: '2017-07-09T11:44:14.0Z'
 draft: false
 category: 'Tech'
 tags:
-  - 'Tech'
+  - 'Kotlin'
 summary: "Although a lot of my friends and colleagues use jsoup, i never had a chance to use it. It's my brain default to not choose Java as the language for parsing HTML."
 ---
 
