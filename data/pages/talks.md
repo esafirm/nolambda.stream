@@ -9,11 +9,7 @@ date: '2026-12-21'
 
 - <strong>AI in Action: Ask Me Anything</strong>, 3 Dec 2026 - <a href="https://www.youtube.com/watch?v=THYQm_mIg_c">AI coding workflow / ADE panel</a> (online)
 
-- <strong>Menolak Ngantor</strong>, 28 Oct 2026 - <a href="https://www.youtube.com/@menolakngantor/streams">Strategi Tembus Remote Work Global</a> (online sharing session)
-
-- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://www.youtube.com/@menolakngantor/streams">Road to FIRE &amp; Kerja Waras di Luar Kubikel</a> (online webinar)
-
-- <strong>Menolak Ngantor</strong>, Sep 2026 - <a href="https://www.youtube.com/@menolakngantor/streams">WFC &amp; Sharing: Eksplorasi AI Assistant untuk Daily Coding</a> (Kuningan, Jakarta)
+- <strong>Menolak Ngantor</strong>, 17 Sep 2026 - <a href="https://www.youtube.com/watch?v=04UV6qDjF4I">Ngobrol Agak Serius Eps. 02: AI dan Designer</a> (online)
 
 - <strong>Growth Talks x Menolak Ngantor</strong>, 11 Jun 2026 - <a href="https://www.youtube.com/watch?v=k_se7jIwncI">Bekerja Remote, Berkarya Global</a> (online)
 
