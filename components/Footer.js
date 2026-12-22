@@ -2,10 +2,12 @@ import Link from './Link'
 import siteMetadata from '@/data/siteMetadata'
 import SocialIcon from '@/components/social-icons'
 
+const linkClass = 'transition-colors hover:text-primary-700 dark:hover:text-primary-400'
+
 export default function Footer() {
   return (
     <footer>
-      <div className="mt-16 flex flex-col items-center">
+      <div className="mb-8 mt-16 flex flex-col items-center">
         <div className="mb-3 flex space-x-4">
           <SocialIcon kind="mail" href={`mailto:${siteMetadata.email}`} size="6" />
           <SocialIcon kind="github" href={siteMetadata.github} size="6" />
@@ -14,18 +16,25 @@ export default function Footer() {
           <SocialIcon kind="linkedin" href={siteMetadata.linkedin} size="6" />
           <SocialIcon kind="twitter" href={siteMetadata.twitter} size="6" />
         </div>
-        <div className="mb-2 flex space-x-2 text-sm text-gray-500 dark:text-gray-400">
-          <div>{siteMetadata.author}</div>
-          <div>{` • `}</div>
-          <div>{`© ${new Date().getFullYear()}`}</div>
-          <div>{` • `}</div>
-          <Link href="/">{siteMetadata.title}</Link>
-        </div>
-        <div className="mb-8 text-sm text-gray-500 dark:text-gray-400">
-          <Link href="https://github.com/timlrx/tailwind-nextjs-starter-blog">
-            Tailwind Nextjs Theme
+        <p className="flex flex-wrap justify-center gap-x-2 gap-y-1 text-center text-sm text-gray-500 dark:text-gray-400">
+          <span>{`© ${new Date().getFullYear()} ${siteMetadata.author}`}</span>
+          <span aria-hidden="true">•</span>
+          <Link href="/" className={linkClass}>
+            {siteMetadata.title}
           </Link>
-        </div>
+          <span aria-hidden="true" className="hidden sm:inline">
+            •
+          </span>
+          <span>
+            Built on{' '}
+            <Link
+              href="https://github.com/timlrx/tailwind-nextjs-starter-blog"
+              className={linkClass}
+            >
+              Tailwind Next.js Starter Blog
+            </Link>
+          </span>
+        </p>
       </div>
     </footer>
   )
