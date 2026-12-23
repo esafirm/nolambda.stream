@@ -4,6 +4,7 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-12-15",
   "workers_dev": true,
+  "routes": [{ "pattern": "nolambda.stream", "custom_domain": true }],
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page",
