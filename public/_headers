@@ -14,7 +14,3 @@
 # Filenames here aren't hashed, so cache for a day and refresh in the background
 /static/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
-# Keep the test address out of search results
-https://:project.:account.workers.dev/*
-  X-Robots-Tag: noindex

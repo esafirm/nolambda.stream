@@ -3,7 +3,8 @@
   "name": "nolambda-stream",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-15",
-  "workers_dev": true,
+  "workers_dev": false,
+  "preview_urls": false,
   "routes": [{ "pattern": "nolambda.stream", "custom_domain": true }],
   "assets": {
     "directory": "./out",

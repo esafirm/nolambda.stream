@@ -31,3 +31,5 @@ pnpm dev:api   # stock price API, run next to pnpm dev
 pnpm build && pnpm serve   # the whole site as it runs on Cloudflare
 pnpm run deploy
 ```
+
+Pushes to `main` deploy by themselves through Cloudflare Workers Builds. `pnpm run deploy` is for deploying by hand.
