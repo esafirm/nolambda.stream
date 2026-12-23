@@ -32,4 +32,4 @@ pnpm build && pnpm serve   # the whole site as it runs on Cloudflare
 pnpm run deploy
 ```
 
-Pushes to `main` deploy by themselves through Cloudflare Workers Builds. `pnpm run deploy` is for deploying by hand.
+Pushes to `main` deploy through GitHub Actions (`.github/workflows/deploy.yml`). To deploy from your machine, run `pnpm exec wrangler login` once, then `pnpm run deploy`. It publishes whatever is in your checkout, committed or not.
