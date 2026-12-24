@@ -1,12 +1,12 @@
 ---
-title: "Kotlin 101 - Constructors"
-date: "2017-08-02T12:37:17.0Z"
+title: 'Kotlin 101 - Constructors'
+date: '2017-08-02T12:37:17.0Z'
 draft: false
-category: "Tech"
+category: 'Tech'
 tags:
- - "Kotlin"
-summary:  "If you're familiar with OOP then you must be familiar with constructors.
-A constructors is a special method of a `class` that initialize an object of that type. Simply put, a constructors is a function that return your object."
+  - 'Kotlin'
+summary: "If you're familiar with OOP then you must be familiar with constructors.
+  A constructors is a special method of a `class` that initialize an object of that type. Simply put, a constructors is a function that return your object."
 ---
 
 If you're familiar with OOP then you must be familiar with constructors.

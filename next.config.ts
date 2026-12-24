@@ -29,23 +29,6 @@ const nextConfig: NextConfig = {
     // A static export has no server to resize images
     unoptimized: true,
   },
-  webpack: (config) => {
-    config.module.rules.push({
-      test: /\.svg$/,
-      use: ['@svgr/webpack'],
-    })
-
-    return config
-  },
-  turbopack: {
-    rules: {
-      '*.svg': {
-        loaders: ['@svgr/webpack'],
-        // Required so Turbopack knows the loader outputs JavaScript, not an image asset
-        as: '*.js',
-      },
-    },
-  },
 }
 
 export default withBundleAnalyzer(nextConfig)

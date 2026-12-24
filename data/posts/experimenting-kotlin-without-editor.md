@@ -1,12 +1,12 @@
 ---
-title: "Experimenting Kotlin without Editor"
-date: "2017-07-10T12:16:00.0Z"
+title: 'Experimenting Kotlin without Editor'
+date: '2017-07-10T12:16:00.0Z'
 draft: false
-category: "Tech"
+category: 'Tech'
 tags:
- - "Kotlin"
-summary:  "What will you do if you want to test some Kotlin syntax? 
-Chance you are opening your favorite IDE or text editor (not mentioning `vim` or `emacs` user in here) are very likely."
+  - 'Kotlin'
+summary: 'What will you do if you want to test some Kotlin syntax?
+  Chance you are opening your favorite IDE or text editor (not mentioning `vim` or `emacs` user in here) are very likely.'
 ---
 
 What will you do if you want to test some Kotlin syntax?

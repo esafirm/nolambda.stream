@@ -1,13 +1,14 @@
 ---
-title: "Docker Startup Script - Stay Interactive"
-date: "2019-12-31T01:09:24Z"
+title: 'Docker Startup Script - Stay Interactive'
+date: '2019-12-31T01:09:24Z'
 draft: false
-category: "Tech"
+category: 'Tech'
 tags:
-  - "Docker"
-  - "DevOps"
-summary:  "You've got options when you want to run something inside Dockerfile, but what if you want to run something when the container 
-is started?"
+  - 'Docker'
+  - 'DevOps'
+summary:
+  "You've got options when you want to run something inside Dockerfile, but what if you want to run something when the container
+  is started?"
 ---
 
 It's been a long time since I wrote my last article in this new blog. The only things that I update is the [talks pages](https://nolambda.stream/talks/) because I'm quite active at

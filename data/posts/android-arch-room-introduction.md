@@ -1,14 +1,14 @@
 ---
 title: "Android Arch's Room - Introduction"
-date: "2018-01-06T15:44:34.0Z"
+date: '2018-01-06T15:44:34.0Z'
 draft: false
-category: "Tech"
+category: 'Tech'
 tags:
- - "Android"
- - "Kotlin"
- - "Room"
-summary:  "My first reaction when Android Architecture Component is out is just **meh..**
-I mean come on, the ViewModel is heavily tied to Activity and Fragment and basically i don't need it because i use Conductor… "
+  - 'Android'
+  - 'Kotlin'
+  - 'Room'
+summary: "My first reaction when Android Architecture Component is out is just **meh..**
+  I mean come on, the ViewModel is heavily tied to Activity and Fragment and basically i don't need it because i use Conductor… "
 ---
 
 My first reaction when Android Architecture Component is out is just **meh..**
