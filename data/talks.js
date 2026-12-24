@@ -31,7 +31,10 @@ const talks = [
     event: 'Menolak Ngantor',
     place: 'Online',
     title: 'Ngobrol Agak Serius Eps. 02: AI dan Designer',
-    partners: [antonius, { name: 'Nino' }],
+    partners: [
+      antonius,
+      { name: 'Rizqi Nino Firmansyah', url: 'https://www.linkedin.com/in/ninofirms/' },
+    ],
     links: [{ label: 'Video', url: 'https://www.youtube.com/watch?v=04UV6qDjF4I' }],
   },
   {
@@ -41,7 +44,7 @@ const talks = [
     title: 'Bekerja Remote, Berkarya Global',
     partners: [
       { name: 'Farhan Muhamad', url: 'https://www.linkedin.com/in/farhan-muhamad/' },
-      { name: 'Fachri Febrian' },
+      { name: 'Fachri Febrian', url: 'https://www.linkedin.com/in/fachrifebrian/' },
     ],
     links: [{ label: 'Video', url: 'https://www.youtube.com/watch?v=k_se7jIwncI' }],
   },
