@@ -40,15 +40,6 @@ html {
   color: theme('colors.primary.900');
 }
 
-/* Posts and talks keep these colours wherever the home page names them */
-.lambda-post {
-  @apply text-gray-900 dark:text-gray-100;
-}
-
-.lambda-talk {
-  @apply text-primary-700 dark:text-primary-400;
-}
-
 /* The long way: a Kotlin program and what it prints */
 .long-way {
   font-size: clamp(0.8125rem, 1.12vw, 1.0625rem);
@@ -81,8 +72,25 @@ html {
   text-underline-offset: 0.3em;
 }
 
+.long-way-output {
+  grid-area: 1 / 1;
+}
+
+.long-way-output li {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  gap: 2ch;
+  line-height: 1.5;
+  margin-bottom: 0.6em;
+}
+
+.long-way-output .long-way-exit {
+  display: block;
+  margin: 1.75em 0 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .long-way-output li {
+  .long-way-printing li {
     animation: long-way-print 1ms calc(var(--i) * 90ms + 150ms) backwards;
   }
 }

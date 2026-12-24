@@ -19,13 +19,14 @@ export const COUNT = 7
 export const TYPES = ['Talk', 'Post', 'Work']
 const TYPE_SLOT = '§'
 
-// Real Kotlin, it compiles with `posts`, `talks` and a sealed interface Work { title, date }.
+// Real Kotlin, it compiles with `posts`, `talks` and a sealed interface Work { date, line },
+// where line is the year and the title.
 // Not one lambda in it, only delegation, references and an object that implements a function type.
 const PROGRAM = `object Esa : List<Work> by posts + talks
 
 fun main() = Esa
     .latest<${TYPE_SLOT}>(${COUNT})
-    .forEach(Work::title then ::println)
+    .forEach(Work::line then ::println)
 
 inline fun <reified T : Work> List<Work>.latest(n: Int) =
     filterIsInstance<T>()
@@ -70,7 +71,7 @@ function Code({ children, slot }) {
   })
 }
 
-export default function LongWayHero({ since, output }) {
+export default function LongWayHero({ output }) {
   const [type, setType] = useState(TYPES[0])
   const [state, setState] = useState('long')
 
@@ -87,10 +88,12 @@ export default function LongWayHero({ since, output }) {
   return (
     <>
       <Headline className="pb-10">
-        <Intro since={since} className="max-w-md" />
+        <Intro className="max-w-md" />
       </Headline>
-      <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem]">
-        <pre className="long-way overflow-x-auto rounded-lg bg-gray-800 p-5 text-gray-200 sm:p-8">
+      <div
+        className={`long-way grid rounded-lg bg-gray-800 text-gray-200 xl:grid-cols-[minmax(0,1fr)_40%] ${plexMono.className}`}
+      >
+        <pre className="overflow-x-auto p-5 sm:p-8">
           <code className={plexMono.className}>
             <Code
               slot={
@@ -111,19 +114,32 @@ export default function LongWayHero({ since, output }) {
             </span>
           </code>
         </pre>
-        {/* What main() prints */}
-        <ul key={type} aria-label={`Latest ${type}`} className="long-way-output space-y-4">
-          {output[type].map(({ kind, title, href }, index) => (
-            <li key={index} style={{ '--i': index }}>
-              <Link
-                href={href}
-                className={`lambda-${kind} text-xl font-semibold leading-snug decoration-2 underline-offset-4 hover:underline`}
+        {/* The run console, with what main() prints. Every list is there, so the tallest sets the height
+            and switching type moves nothing. */}
+        <div className="grid border-t border-gray-700 p-5 sm:p-8 xl:border-l xl:border-t-0">
+          {TYPES.map((name) => (
+            <ul
+              key={name}
+              aria-label={`Latest ${name}`}
+              className={`long-way-output ${name === type ? 'long-way-printing' : 'invisible'}`}
+            >
+              {output[name].map(({ year, title, href }, index) => (
+                <li key={index} style={{ '--i': index }}>
+                  <span className="text-gray-400">{year}</span>
+                  <Link href={href} className="underline-offset-4 hover:text-white hover:underline">
+                    {title}
+                  </Link>
+                </li>
+              ))}
+              <li
+                className="long-way-exit text-gray-400"
+                style={{ '--i': output[name].length + 1 }}
               >
-                {title}
-              </Link>
-            </li>
+                Process finished with exit code 0
+              </li>
+            </ul>
           ))}
-        </ul>
+        </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
         <button

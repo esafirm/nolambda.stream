@@ -1,21 +1,18 @@
 import Link from '@/components/Link'
 import siteMetadata from '@/data/siteMetadata'
 
-const link = 'font-semibold underline decoration-2 underline-offset-4'
-
-// "Written" and "said" carry the colours used for posts and talks, so the sentence is the legend
-export default function Intro({ since, className = '' }) {
+export default function Intro({ className = '' }) {
   return (
     <p className={`text-lg leading-7 text-gray-600 dark:text-gray-400 ${className}`}>
-      {siteMetadata.description} Still, this is what I have{' '}
-      <Link href="/posts" className={`lambda-post ${link}`}>
-        written
-      </Link>{' '}
-      and{' '}
-      <Link href="/talks" className={`lambda-talk ${link}`}>
-        said
-      </Link>{' '}
-      about Android, Kotlin and tooling since {since}.
+      I&apos;m{' '}
+      <Link
+        href="/about"
+        className="font-medium text-gray-900 underline decoration-1 underline-offset-4 hover:decoration-2 dark:text-gray-100"
+      >
+        {siteMetadata.author}
+      </Link>
+      , a software engineer who mostly works on Android and developer tooling.{' '}
+      {siteMetadata.description}
     </p>
   )
 }
