@@ -18,35 +18,39 @@ On the [previous post](https://nolambda.stream/android-archs-room-getting-starte
 So in the previous post, we have a `User` table with a schema like this:
 
 <table>
-    <tr>
-        <th>User ID</th>
-        <td>Int, Generated, PK</td>
-    </tr>
-    <tr>
-        <th>Name</th>
-        <td>String</td>
-    </tr>
-    <tr>
-        <th>Age</th>
-        <td>Int</td>
-    </tr>
+    <tbody>
+        <tr>
+            <th>User ID</th>
+            <td>Int, Generated, PK</td>
+        </tr>
+        <tr>
+            <th>Name</th>
+            <td>String</td>
+        </tr>
+        <tr>
+            <th>Age</th>
+            <td>Int</td>
+        </tr>
+    </tbody>
 </table>
 
 We want to create a relationship so we need another table. Let's make `Car` table
 
 <table>
-    <tr>
-        <th>Car Id</th>
-        <td>Int, Generated, PK</td>
-    </tr>
-    <tr>
-        <th>Name</th>
-        <td>String</td>
-    </tr>
-    <tr>
-        <th>Owner</th>
-        <td>Int, FK to User</td>
-    </tr>
+    <tbody>
+        <tr>
+            <th>Car Id</th>
+            <td>Int, Generated, PK</td>
+        </tr>
+        <tr>
+            <th>Name</th>
+            <td>String</td>
+        </tr>
+        <tr>
+            <th>Owner</th>
+            <td>Int, FK to User</td>
+        </tr>
+    </tbody>
 </table>
 
 The relation will be _one-to-many_ where one user can own many cars.

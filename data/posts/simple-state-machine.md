@@ -57,7 +57,7 @@ And that's it, we already have our simple redux-ish state machine.
 The model can be anything! It can be your data layer or a [view state](https://nolambda.stream/a-model-for-your-view/). You can read more about core concept of redux in [here](https://redux.js.org/docs/introduction/CoreConcepts.html)
 
 ![](https://raw.githubusercontent.com/pluralsight/guides/master/images/79263077-e972-47c6-93dc-44e466a8e191.gif)
-<small><center>A more complex redux diagram. </center></small>
+<small>A more complex redux diagram.</small>
 
 Next, we will try to implement a redux-like state management again in Kotlin using `sealed class`. It's clear that we still not touch **asynchronicity** here so stay tuned!
 
