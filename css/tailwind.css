@@ -30,7 +30,7 @@ input:-webkit-autofill:focus {
   outline-offset: 2px;
 }
 
-/* Keep in-page anchors (headings, #comment) clear of the top edge */
+/* Keep in-page anchors (headings) clear of the top edge */
 html {
   scroll-padding-top: 1.5rem;
 }

@@ -20,13 +20,6 @@ const siteMetadata = {
   analytics: {
     googleAnalyticsId: 'UA-102328330-1', // e.g. UA-000000-2 or G-XXXXXXX
   },
-  comment: {
-    // Disqus is loaded from <shortname>.disqus.com
-    provider: 'disqus',
-    disqusConfig: {
-      shortname: 'esafirm',
-    },
-  },
 }
 
 export default siteMetadata

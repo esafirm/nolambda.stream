@@ -9,8 +9,8 @@ interface PageLayoutProps {
   children: ReactNode
 }
 
-// A standalone page (Talks, etc.): title and body, without the blog post date, author,
-// comments or "back to the blog" chrome.
+// A standalone page (Talks, etc.): title and body, without the blog post date, author
+// or "back to the blog" chrome.
 export default function PageLayout({ frontMatter, children }: PageLayoutProps) {
   const { title, summary } = frontMatter
 
