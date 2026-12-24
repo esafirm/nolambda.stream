@@ -1,173 +1,142 @@
 import React from 'react'
 import Link from '@/components/Link'
-import PageTitle from '@/components/PageTitle'
-import SectionContainer from '@/components/SectionContainer'
 import { BlogSEO } from '@/components/SEO'
-import Image from '@/components/Image'
-import Tag from '@/components/Tag'
+import TagLinks from '@/components/TagLinks'
 import siteMetadata from '@/data/siteMetadata'
 import ScrollTop from '@/components/ScrollTop'
-import { Author, FrontMatter } from '@/layouts/types'
+import { splitSeries } from '@/lib/series'
+import formatDate from '@/lib/utils/formatDate'
+import type { Author, FrontMatter } from '@/layouts/types'
+
+type NearbyPost = Pick<FrontMatter, 'slug' | 'date' | 'title'>
 
 interface PostLayoutProps {
   frontMatter: FrontMatter
   authorDetails?: Author[]
-  next?: { slug: string; title: string }
-  prev?: { slug: string; title: string }
+  nearby: NearbyPost[]
+  totalPosts: number
   children: React.ReactNode
 }
 
 const editUrl = (fileName: string) => `${siteMetadata.siteRepo}/blob/main/data/posts/${fileName}`
-const discussUrl = (slug: string) =>
-  `https://x.com/search?q=${encodeURIComponent(`${siteMetadata.siteUrl}/posts/${slug}`)}`
+const discussUrl = (url: string) => `https://x.com/search?q=${encodeURIComponent(url)}`
 
-const postDateTemplate: Intl.DateTimeFormatOptions = {
-  weekday: 'long',
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
+const formatShort = (date: string) =>
+  new Date(date).toLocaleDateString(siteMetadata.locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+
+const linkStyle =
+  'font-medium text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400'
+
+function NearbyRow({ post, isCurrent }: { post: NearbyPost; isCurrent: boolean }) {
+  const [series, name] = splitSeries(post.title)
+  const title = (
+    <>
+      {series && <span className="font-normal text-gray-500 dark:text-gray-400">{series}</span>}
+      {name}
+    </>
+  )
+
+  return (
+    <li className="py-2.5 sm:flex sm:items-baseline sm:gap-6">
+      <time
+        dateTime={post.date}
+        className="block w-24 shrink-0 text-sm tabular-nums text-gray-500 dark:text-gray-400"
+      >
+        {formatShort(post.date)}
+      </time>
+      <span className="block min-w-0 flex-1 font-semibold leading-snug tracking-tight [text-wrap:pretty]">
+        {isCurrent ? (
+          <span aria-current="page" className="text-primary-700 dark:text-primary-500">
+            {title}
+          </span>
+        ) : (
+          <Link
+            href={`/posts/${post.slug}`}
+            className="text-gray-900 transition-colors hover:text-primary-700 dark:text-gray-100 dark:hover:text-primary-400"
+          >
+            {title}
+          </Link>
+        )}
+      </span>
+    </li>
+  )
 }
 
 export default function PostLayout({
   frontMatter,
   authorDetails = [],
-  next,
-  prev,
+  nearby,
+  totalPosts,
   children,
 }: PostLayoutProps) {
-  const { slug, fileName, date, title, images, tags } = frontMatter
+  const { slug, fileName, date, title, tags = [] } = frontMatter
+  const pageUrl = `${siteMetadata.siteUrl}/posts/${slug}`
+  const [series, name] = splitSeries(title)
 
   return (
-    <SectionContainer>
+    <>
       <BlogSEO
-        url={`${siteMetadata.siteUrl}/posts/${slug}`}
+        url={pageUrl}
         title={title}
         summary={frontMatter.summary || ''}
         date={date}
         lastmod={date}
-        canonicalUrl={`${siteMetadata.siteUrl}/posts/${slug}`}
+        canonicalUrl={pageUrl}
         authorDetails={authorDetails}
       />
       <ScrollTop />
-      <article>
-        <div className="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
-          <header className="pt-6 xl:pb-6">
-            <div className="space-y-1 text-center">
-              <dl className="space-y-10">
-                <div>
-                  <dt className="sr-only">Published on</dt>
-                  <dd className="text-base font-medium leading-6 text-gray-500 dark:text-gray-400">
-                    <time dateTime={date}>
-                      {new Date(date).toLocaleDateString(siteMetadata.locale, postDateTemplate)}
-                    </time>
-                  </dd>
-                </div>
-              </dl>
-              <div>
-                <PageTitle>{title}</PageTitle>
-              </div>
-            </div>
-          </header>
-          <div
-            className="divide-y divide-gray-200 pb-8 dark:divide-gray-700 xl:grid xl:grid-cols-4 xl:gap-x-6 xl:divide-y-0"
-            style={{ gridTemplateRows: 'auto 1fr' }}
-          >
-            <dl className="pb-10 pt-6 xl:border-b xl:border-gray-200 xl:pt-11 xl:dark:border-gray-700">
-              <dt className="sr-only">Authors</dt>
-              <dd>
-                <ul className="flex justify-center space-x-8 sm:space-x-12 xl:block xl:space-x-0 xl:space-y-8">
-                  {authorDetails.map((author) => (
-                    <li className="flex items-center space-x-2" key={author.name}>
-                      {author.avatar && (
-                        <Image
-                          src={author.avatar}
-                          width={38}
-                          height={38}
-                          alt="avatar"
-                          className="h-10 w-10 rounded-full"
-                        />
-                      )}
-                      <dl className="whitespace-nowrap text-sm font-medium leading-5">
-                        <dt className="sr-only">Name</dt>
-                        <dd className="text-gray-900 dark:text-gray-100">{author.name}</dd>
-                        <dt className="sr-only">Twitter</dt>
-                        <dd>
-                          {author.twitter && (
-                            <Link
-                              href={author.twitter}
-                              className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400"
-                            >
-                              {author.twitter.replace('https://twitter.com/', '@')}
-                            </Link>
-                          )}
-                        </dd>
-                      </dl>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </dl>
-            <div className="divide-y divide-gray-200 dark:divide-gray-700 xl:col-span-3 xl:row-span-2 xl:pb-0">
-              <div className="prose max-w-none pb-8 pt-10 dark:prose-dark">{children}</div>
-              <div className="pb-6 pt-6 text-sm text-gray-700 dark:text-gray-300">
-                <Link href={discussUrl(slug)} rel="nofollow noopener noreferrer">
-                  {'Discuss on X'}
-                </Link>
-                {` • `}
-                <Link href={editUrl(fileName)}>{'View on GitHub'}</Link>
-              </div>
-            </div>
-            <footer>
-              <div className="divide-gray-200 text-sm font-medium leading-5 dark:divide-gray-700 xl:col-start-1 xl:row-start-2 xl:divide-y">
-                {tags && (
-                  <div className="py-4 xl:py-8">
-                    <h2 className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                      Tags
-                    </h2>
-                    <div className="flex flex-wrap">
-                      {tags.map((tag) => (
-                        <Tag key={tag} text={tag} />
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {(next || prev) && (
-                  <div className="flex justify-between py-4 xl:block xl:space-y-8 xl:py-8">
-                    {prev && (
-                      <div>
-                        <h2 className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Previous Article
-                        </h2>
-                        <div className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400">
-                          <Link href={`/posts/${prev.slug}`}>{prev.title}</Link>
-                        </div>
-                      </div>
-                    )}
-                    {next && (
-                      <div>
-                        <h2 className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                          Next Article
-                        </h2>
-                        <div className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400">
-                          <Link href={`/posts/${next.slug}`}>{next.title}</Link>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="pt-4 xl:pt-8">
-                <Link
-                  href="/posts"
-                  className="text-primary-700 hover:text-primary-800 dark:text-primary-500 dark:hover:text-primary-400"
-                >
-                  &larr; Back to the blog
-                </Link>
-              </div>
-            </footer>
-          </div>
+      <article className="mx-auto max-w-[40rem] pb-8 pt-6">
+        <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-gray-900 [text-wrap:balance] dark:text-gray-100 sm:text-[2.5rem] sm:leading-[1.15]">
+          {series && (
+            <span className="mb-1 block text-lg font-normal leading-7 tracking-normal text-gray-500 dark:text-gray-400 sm:text-xl">
+              {series.replace(' - ', '')}
+              {/* Page transitions match this title with the one in the list by its text */}
+              <span className="sr-only"> - </span>
+            </span>
+          )}
+          {name}
+        </h1>
+        <div className="mt-4 flex flex-wrap gap-x-6 text-sm leading-6 text-gray-500 dark:text-gray-400">
+          <time dateTime={date}>{formatDate(date)}</time>
+          {tags.length > 0 && (
+            <p>
+              <TagLinks tags={tags} />
+            </p>
+          )}
         </div>
+
+        <div className="prose mt-10 max-w-none break-words text-[1.125rem] dark:prose-dark">
+          {children}
+        </div>
+
+        <div className="mt-12 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <Link href={discussUrl(pageUrl)} rel="nofollow noopener noreferrer" className={linkStyle}>
+            Discuss on X
+          </Link>
+          <Link href={editUrl(fileName)} className={linkStyle}>
+            View on GitHub
+          </Link>
+        </div>
+
+        <nav
+          aria-label="Nearby posts"
+          className="mt-10 border-t border-gray-200 pt-5 dark:border-gray-700"
+        >
+          <ul>
+            {nearby.map((post) => (
+              <NearbyRow key={post.slug} post={post} isCurrent={post.slug === slug} />
+            ))}
+          </ul>
+          <Link href="/posts" className={`mt-4 inline-block text-sm leading-6 ${linkStyle}`}>
+            See all {totalPosts} posts
+          </Link>
+        </nav>
       </article>
-    </SectionContainer>
+    </>
   )
 }

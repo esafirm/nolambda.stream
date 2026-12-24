@@ -6,18 +6,16 @@ import Pre from './Pre'
 
 // Import layouts using ES module syntax
 import PostLayout from '../layouts/PostLayout'
-import PostSimple from '../layouts/PostSimple'
 import AuthorLayout from '../layouts/AuthorLayout'
 import ListLayout from '../layouts/ListLayout'
 import PageLayout from '../layouts/PageLayout'
 
 // Type for layout names
-export type LayoutName = 'PostLayout' | 'PostSimple' | 'AuthorLayout' | 'ListLayout' | 'PageLayout'
+export type LayoutName = 'PostLayout' | 'AuthorLayout' | 'ListLayout' | 'PageLayout'
 
 // Layout registry - using the imported components directly
 const layoutRegistry = {
   PostLayout,
-  PostSimple,
   AuthorLayout,
   ListLayout,
   PageLayout,

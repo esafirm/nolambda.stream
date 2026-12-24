@@ -44,10 +44,6 @@ a[data-morph] {
   width: fit-content;
 }
 
-.text-center h1[data-morph] {
-  margin-inline: auto;
-}
-
 /* Pages can have their own ground colour. It blends behind them, so no edge shows as they move. */
 ::view-transition {
   background-color: var(--nav-to);

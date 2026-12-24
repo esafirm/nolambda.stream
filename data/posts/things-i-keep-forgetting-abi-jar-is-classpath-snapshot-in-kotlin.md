@@ -5,7 +5,6 @@ tags: ['Kotlin', 'Tooling', 'Compile']
 draft: false
 summary: I repeteadly googling about the ABI Jar implementation in Gradle when in fact, Kotlin has the feature built-in with different name
 images: []
-layout: PostSimple
 canonicalUrl:
 ---
 

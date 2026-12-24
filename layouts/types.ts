@@ -1,5 +1,5 @@
 // Type for layout names
-export type LayoutName = 'PostLayout' | 'PostSimple' | 'AuthorLayout' | 'ListLayout' | 'PageLayout'
+export type LayoutName = 'PostLayout' | 'AuthorLayout' | 'ListLayout' | 'PageLayout'
 
 export interface FrontMatter {
   title: string
@@ -17,11 +17,6 @@ export interface Author {
   name: string
   avatar?: string
   twitter?: string
-}
-
-export interface PostNav {
-  title: string
-  slug: string
 }
 
 export interface AuthorFrontMatter {
