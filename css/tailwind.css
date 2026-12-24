@@ -180,3 +180,32 @@ input.code-slot {
   text-align: right;
   text-align-last: right;
 }
+
+/* Under the lambda that fills the screen: what the code would be, until it is undone */
+.lambda-caption {
+  position: absolute;
+  top: var(--caption-top);
+  width: 100%;
+  text-align: center;
+  font-size: clamp(1rem, 4.6vw, 1.5rem);
+  color: theme('colors.gray.200');
+  opacity: 0;
+  transition: opacity 250ms;
+}
+
+.lambda-caption > span {
+  background: linear-gradient(currentColor, currentColor) 0 55% / 0 2px no-repeat;
+  transition: background-size 200ms ease-out;
+}
+
+.lambda-caption[data-phase='formed'] {
+  opacity: 1;
+}
+
+.lambda-caption[data-phase='undoing'] {
+  transition-delay: 350ms;
+}
+
+.lambda-caption[data-phase='undoing'] > span {
+  background-size: 100% 2px;
+}

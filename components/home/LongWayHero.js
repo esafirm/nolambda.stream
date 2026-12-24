@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from '@/components/Link'
+import { LAMBDA } from '@/lib/lambda-flight'
 import plexMono from '@/lib/plexMono'
 import Headline from './Headline'
 import Intro from './Intro'
+import LambdaFlight from './LambdaFlight'
 
 const REVERT_AFTER = 2200
 export const COUNT = 7
-export const TYPES = ['Talk', 'Post', 'Work']
+export const TYPES = ['Post', 'Talk', 'Work']
 const TYPE_SLOT = '§'
 
 // Real Kotlin, it compiles with `posts`, `talks` and a sealed interface Work { date, line },
@@ -61,18 +63,54 @@ function Code({ children, slot }) {
   })
 }
 
+// The joke gets old for everyone at the same speed
+const undoneMessage = (times) => {
+  if (times === 1) return 'Change undone. I have no lambda.'
+  if (times === 2) return 'Undone again. Still no lambda.'
+  return `Undone ${times} times. There is no lambda.`
+}
+
+function LambdaIcon() {
+  return (
+    <svg
+      viewBox={`0 0 ${LAMBDA.width} ${LAMBDA.height}`}
+      aria-hidden="true"
+      className="h-7 overflow-hidden"
+    >
+      <path d={LAMBDA.path} fill="none" stroke="currentColor" strokeWidth={LAMBDA.stroke} />
+    </svg>
+  )
+}
+
 export default function LongWayHero({ output }) {
   const [type, setType] = useState(TYPES[0])
+  // 'long', 'flying' while the code is a lambda on the whole screen, or 'short' for people who
+  // prefer less motion: there it only changes in place
   const [state, setState] = useState('long')
+  const [undone, setUndone] = useState(0)
+  const paneRef = useRef(null)
+  const codeRef = useRef(null)
 
   // The IDE offers to shorten it, and it never sticks
+  const revert = () => {
+    setState('long')
+    setUndone((times) => times + 1)
+  }
+
   useEffect(() => {
     if (state !== 'short') return
-    const timer = setTimeout(() => setState('reverted'), REVERT_AFTER)
+    const timer = setTimeout(revert, REVERT_AFTER)
     return () => clearTimeout(timer)
   }, [state])
 
+  const convert = () => {
+    if (state !== 'long') return
+    const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setState(lessMotion ? 'short' : 'flying')
+  }
+
   const short = state === 'short'
+  const flying = state === 'flying'
   const nextType = TYPES[(TYPES.indexOf(type) + 1) % TYPES.length]
 
   return (
@@ -83,27 +121,46 @@ export default function LongWayHero({ output }) {
       <div
         className={`long-way grid rounded-lg bg-gray-800 text-gray-200 xl:grid-cols-[minmax(0,1fr)_40%] ${plexMono.className}`}
       >
-        <pre className="overflow-x-auto p-5 sm:p-8">
-          <code className={plexMono.className}>
-            <Code
-              slot={
-                <button
-                  type="button"
-                  aria-label={`Type argument ${type}. Change it to ${nextType}.`}
-                  className="token class-name long-way-type"
-                  onClick={() => setType(nextType)}
-                >
-                  {type}
-                </button>
-              }
+        <div className="flex min-w-0 flex-col">
+          <pre
+            ref={paneRef}
+            className="flex-1 overflow-x-auto rounded-t-lg bg-gray-800 p-5 sm:p-8 xl:rounded-tr-none"
+          >
+            <code ref={codeRef} className={`${plexMono.className} ${flying ? 'invisible' : ''}`}>
+              <Code
+                slot={
+                  <button
+                    type="button"
+                    aria-label={`Type argument ${type}. Change it to ${nextType}.`}
+                    className="token class-name long-way-type"
+                    onClick={() => setType(nextType)}
+                  >
+                    {type}
+                  </button>
+                }
+              >
+                {PROGRAM}
+              </Code>
+              <span className={short ? undefined : 'long-way-hint'}>
+                <Code>{short ? SHORT : LONG}</Code>
+              </span>
+            </code>
+          </pre>
+          <div className="flex flex-col gap-x-5 gap-y-3 px-5 pb-5 font-sans sm:flex-row sm:items-center sm:px-8 sm:pb-8">
+            <button
+              type="button"
+              aria-disabled={state !== 'long'}
+              onClick={convert}
+              className="flex shrink-0 items-center justify-center gap-3 rounded-md bg-primary-700 px-6 py-3.5 text-lg font-semibold text-white transition hover:bg-primary-800 active:scale-[0.97]"
             >
-              {PROGRAM}
-            </Code>
-            <span className={short ? undefined : 'long-way-hint'}>
-              <Code>{short ? SHORT : LONG}</Code>
-            </span>
-          </code>
-        </pre>
+              <LambdaIcon />
+              Convert to lambda
+            </button>
+            <p aria-live="polite" className="text-sm text-gray-400">
+              {undone > 0 ? undoneMessage(undone) : `Tap ${type} in the code to change it.`}
+            </p>
+          </div>
+        </div>
         {/* The run console, with what main() prints. Every list is there, so the tallest sets the height
             and switching type moves nothing. */}
         <div className="grid border-t border-gray-700 p-5 sm:p-8 xl:border-l xl:border-t-0">
@@ -131,21 +188,13 @@ export default function LongWayHero({ output }) {
           ))}
         </div>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button
-          type="button"
-          disabled={short}
-          onClick={() => setState('short')}
-          className="rounded-md bg-primary-700 px-4 py-2 font-medium text-white transition-colors hover:bg-primary-800 disabled:opacity-60"
-        >
-          Convert to lambda
-        </button>
-        <p aria-live="polite" className="text-sm text-gray-600 dark:text-gray-400">
-          {state === 'reverted'
-            ? 'Change undone. I have no lambda.'
-            : `Click ${type} in the code to run it with another type.`}
-        </p>
-      </div>
+      {flying && (
+        <LambdaFlight codeRef={codeRef} paneRef={paneRef} onDone={revert}>
+          <span className={plexMono.className}>
+            <Code>{SHORT.trim()}</Code>
+          </span>
+        </LambdaFlight>
+      )}
     </>
   )
 }
