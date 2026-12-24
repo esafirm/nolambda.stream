@@ -9,10 +9,12 @@ import MobileNav from './MobileNav'
 import ThemeSwitch from './ThemeSwitch'
 
 const LayoutWrapper = ({ children }) => {
-  const { asPath } = useRouter()
+  const { asPath, pathname } = useRouter()
+
+  const isHome = pathname === '/'
 
   return (
-    <SectionContainer>
+    <SectionContainer wide={isHome}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary-700 focus:px-4 focus:py-2 focus:text-white"
