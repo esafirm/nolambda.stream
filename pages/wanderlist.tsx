@@ -1,536 +1,283 @@
-import React, { useState } from 'react'
-import fs from 'fs'
-import path from 'path'
-import { load } from 'js-yaml'
+import { useState } from 'react'
 import PhotoGallery from '@/components/PhotoGallery'
-import ToolHeader from '@/components/ToolHeader'
 import { PageSEO } from '@/components/SEO'
+import { Answer, Heading, Sentence } from '@/components/Sentence'
+import ToolHeader from '@/components/ToolHeader'
 import siteMetadata from '@/data/siteMetadata'
+import { listOf } from '@/lib/format'
+import { getWanderlist, type Member, type Place } from '@/lib/wanderlist'
 
-interface Place {
-  name: string
-  code: string
-}
-
-interface TravelPhoto {
-  url: string
-  caption: string
-  location: string
-}
-
-interface VisitedData {
-  world: string[]
-  indonesia: string[]
-}
-
-interface Member {
-  name: string
-  avatar?: string
-  color?: string
-  visited: VisitedData
-  planned?: VisitedData
-  photos?: TravelPhoto[]
-}
-
-interface WorldChecksProps {
+interface WanderlistProps {
   nations: Place[]
   provinces: Place[]
   members: Member[]
 }
 
 export async function getStaticProps() {
-  const dataDirectory = path.join(process.cwd(), 'data', 'wanderlist')
-
-  const nationsFilePath = path.join(dataDirectory, 'world_nations.yaml')
-  const nationsYaml = fs.readFileSync(nationsFilePath, 'utf8')
-  const nations: Place[] = (load(nationsYaml) as Place[]) || []
-
-  const provincesFilePath = path.join(dataDirectory, 'indonesia_provinces.yaml')
-  const provincesYaml = fs.readFileSync(provincesFilePath, 'utf8')
-  const provinces: Place[] = (load(provincesYaml) as Place[]) || []
-
-  const membersDirectory = path.join(dataDirectory, 'members')
-  const memberFiles = fs.readdirSync(membersDirectory).filter((file) => file.endsWith('.yaml'))
-
-  const members: Member[] = memberFiles.map((file) => {
-    const memberFilePath = path.join(membersDirectory, file)
-    const memberYaml = fs.readFileSync(memberFilePath, 'utf8')
-    return load(memberYaml) as Member
-  })
-
-  return {
-    props: {
-      nations,
-      provinces,
-      members,
-    },
-  }
+  return { props: getWanderlist() }
 }
 
-const getFlagEmoji = (countryCode: string) => {
-  if (!countryCode || typeof countryCode !== 'string' || countryCode.length !== 2) {
-    return ''
-  }
-  const codePoints = countryCode
-    .toUpperCase()
-    .split('')
-    .map((char) => 127397 + char.charCodeAt(0))
-  return String.fromCodePoint(...codePoints)
+// Each province as a square, roughly where it is. [column, row], from Aceh to Papua.
+const PROVINCE_MAP: Record<string, [number, number]> = {
+  AC: [1, 1],
+  SU: [2, 2],
+  RI: [3, 2],
+  KR: [5, 2],
+  SB: [2, 3],
+  JA: [4, 3],
+  BB: [5, 3],
+  BE: [3, 4],
+  SS: [4, 4],
+  LA: [4, 5],
+  BT: [5, 6],
+  JK: [6, 6],
+  JB: [7, 6],
+  JT: [8, 6],
+  JI: [9, 6],
+  YO: [8, 7],
+  BA: [10, 7],
+  NB: [11, 7],
+  NT: [12, 7],
+  KU: [9, 1],
+  KB: [7, 2],
+  KI: [9, 2],
+  KT: [8, 3],
+  KS: [9, 3],
+  SA: [13, 2],
+  GO: [12, 2],
+  ST: [11, 3],
+  SR: [11, 4],
+  SG: [12, 4],
+  SN: [11, 5],
+  MU: [15, 2],
+  MA: [14, 4],
+  PD: [16, 3],
+  PB: [17, 3],
+  PA: [19, 3],
+  PG: [18, 4],
+  PE: [19, 4],
+  PS: [19, 5],
 }
 
-const colorMap: Record<string, { ring: string; bg: string; text: string; border: string }> = {
-  'indigo-500': {
-    ring: 'ring-indigo-500',
-    bg: 'bg-indigo-600',
-    text: 'text-indigo-600 dark:text-indigo-500',
-    border: 'border-indigo-500',
-  },
-  'pink-500': {
-    ring: 'ring-pink-500',
-    bg: 'bg-pink-600',
-    text: 'text-pink-600 dark:text-pink-500',
-    border: 'border-pink-500',
-  },
-  'green-500': {
-    ring: 'ring-green-500',
-    bg: 'bg-green-700',
-    text: 'text-green-700 dark:text-green-500',
-    border: 'border-green-500',
-  },
+type Area = 'world' | 'indonesia'
+type Status = 'been' | 'next' | 'notYet'
+
+const STATUS_LABEL: Record<Status, string> = { been: 'Been there', next: 'Next', notYet: 'Not yet' }
+
+const TILE: Record<Status, string> = {
+  been: 'bg-primary-700 text-white dark:bg-primary-500 dark:text-gray-900',
+  next: 'text-primary-800 ring-2 ring-inset ring-primary-600 dark:text-primary-300 dark:ring-primary-500',
+  notYet: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400',
 }
 
-const WorldChecks: React.FC<WorldChecksProps> = ({ nations, provinces, members }) => {
-  const [selectedMembers, setSelectedMembers] = useState<Member[]>(() => {
-    return members && members.length > 0 ? [members[0]] : []
-  })
+const flagOf = (code: string) =>
+  String.fromCodePoint(...Array.from(code.toUpperCase(), (char) => 127397 + char.charCodeAt(0)))
 
-  const [filter, setFilter] = useState<'all' | 'tracked'>('all')
+const hasBeen = (member: Member, area: Area, code: string) => member.visited[area].includes(code)
 
-  const toggleMemberSelection = (memberToToggle: Member) => {
-    setSelectedMembers((prevSelected) => {
-      if (prevSelected.length === 1 && prevSelected[0].name === memberToToggle.name) {
-        return prevSelected
-      }
-      if (prevSelected.some((m) => m.name === memberToToggle.name)) {
-        return prevSelected.filter((m) => m.name !== memberToToggle.name)
-      } else {
-        return [...prevSelected, memberToToggle]
-      }
-    })
-  }
+function statusOf(members: Member[], area: Area, code: string): Status {
+  if (members.some((member) => hasBeen(member, area, code))) return 'been'
+  return members.some((member) => member.planned?.[area]?.includes(code)) ? 'next' : 'notYet'
+}
 
-  const handleMemberKeyPress = (event: React.KeyboardEvent, member: Member) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      toggleMemberSelection(member)
-    }
-  }
+const Avatar = ({ member, className }: { member: Member; className: string }) => (
+  <img src={member.avatar} alt="" className={`rounded-full object-cover ${className}`} />
+)
 
-  const getVisitingMember = (placeCode: string, category: 'world' | 'indonesia') => {
-    if (selectedMembers.length === 0) return null
-    return selectedMembers.find((member) => member.visited?.[category]?.includes(placeCode)) || null
-  }
-
-  const getPlanningMember = (placeCode: string, category: 'world' | 'indonesia') => {
-    if (selectedMembers.length === 0) return null
-    return selectedMembers.find((member) => member.planned?.[category]?.includes(placeCode)) || null
-  }
-
-  const allPhotos = members.flatMap((m) => (m.photos || []).map((p) => ({ ...p })))
-  const uniquePhotos = allPhotos.filter(
-    (photo, index, self) => index === self.findIndex((p) => p.url === photo.url)
+function ProvinceMap({ provinces, members }: { provinces: Place[]; members: Member[] }) {
+  return (
+    <>
+      <div
+        role="img"
+        aria-label="Map of the provinces in Indonesia. The same places are listed below."
+        className="mt-6 grid gap-0.5 sm:gap-1"
+        style={{ gridTemplateColumns: 'repeat(19, minmax(0, 1fr))' }}
+      >
+        {provinces
+          .filter(({ code }) => PROVINCE_MAP[code])
+          .map(({ code, name }) => {
+            const [column, row] = PROVINCE_MAP[code]
+            const status = statusOf(members, 'indonesia', code)
+            return (
+              <span
+                key={code}
+                title={`${name}: ${STATUS_LABEL[status].toLowerCase()}`}
+                className={`flex aspect-square items-center justify-center rounded-sm text-sm font-medium transition-colors xl:text-base ${TILE[status]}`}
+                style={{ gridColumn: column, gridRow: row }}
+              >
+                <span className="hidden md:inline">{code}</span>
+              </span>
+            )
+          })}
+      </div>
+      <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-gray-600 dark:text-gray-400">
+        {(Object.keys(STATUS_LABEL) as Status[]).map((status) => (
+          <li key={status} className="flex items-center gap-2">
+            <span aria-hidden="true" className={`h-4 w-4 rounded-sm ${TILE[status]}`} />
+            {STATUS_LABEL[status]}
+          </li>
+        ))}
+      </ul>
+    </>
   )
+}
 
-  const worldVisited = new Set(selectedMembers.flatMap((m) => m.visited?.world || [])).size
-  const indonesiaVisited = new Set(selectedMembers.flatMap((m) => m.visited?.indonesia || [])).size
+interface PlacesProps {
+  places: Place[]
+  members: Member[]
+  area: Area
+}
+
+function Places({ places, members, area }: PlacesProps) {
+  const byStatus = (status: Status) =>
+    places.filter(({ code }) => statusOf(members, area, code) === status)
 
   return (
-    <div>
+    <dl className="mt-4 divide-y divide-gray-100 dark:divide-gray-800">
+      {(Object.keys(STATUS_LABEL) as Status[]).map((status) => {
+        const found = byStatus(status)
+        if (!found.length) return null
+        return (
+          <div key={status} className="py-4 sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+            <dt className="font-semibold leading-7 text-gray-900 dark:text-gray-100">
+              {STATUS_LABEL[status]}
+              <span className="ml-2 font-normal tabular-nums text-gray-500 dark:text-gray-400">
+                {found.length}
+              </span>
+            </dt>
+            <dd>
+              <ul
+                className={`flex flex-wrap gap-y-1 leading-7 ${
+                  status === 'notYet'
+                    ? 'gap-x-4 text-gray-500 dark:text-gray-400'
+                    : 'gap-x-6 text-lg text-gray-900 dark:text-gray-100'
+                }`}
+              >
+                {found.map(({ code, name }) => (
+                  <li key={code} className="flex items-center gap-2">
+                    {area === 'world' && status !== 'notYet' && (
+                      <span aria-hidden="true">{flagOf(code)}</span>
+                    )}
+                    {name}
+                    {/* Who has been there, once there is more than one person to tell apart */}
+                    {status === 'been' && members.length > 1 && (
+                      <span className="flex -space-x-1.5">
+                        {members
+                          .filter((member) => hasBeen(member, area, code))
+                          .map((member) => (
+                            <span key={member.name} title={member.name}>
+                              <Avatar member={member} className="h-5 w-5" />
+                              <span className="sr-only">{member.name}</span>
+                            </span>
+                          ))}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
+export default function Wanderlist({ nations, provinces, members }: WanderlistProps) {
+  const [picked, setPicked] = useState([members[0].name])
+  const selected = members.filter(({ name }) => picked.includes(name))
+
+  // At least one person stays picked
+  const toggle = (name: string) =>
+    setPicked((current) => {
+      const others = current.filter((other) => other !== name)
+      if (others.length === current.length) return [...current, name]
+      return others.length ? others : current
+    })
+
+  const countBeen = (area: Area) => new Set(selected.flatMap((member) => member.visited[area])).size
+  const countries = countBeen('world')
+
+  const photos = members
+    .flatMap((member) => member.photos ?? [])
+    .filter((photo, index, all) => index === all.findIndex(({ url }) => url === photo.url))
+
+  return (
+    <>
       <PageSEO
         title={`Wanderlist - ${siteMetadata.author}`}
-        description="Tracking the places we've been and the adventures ahead."
+        description="The countries and Indonesian provinces we have been to, and where we want to go next."
       />
-      <style>{`
-        @keyframes jumpy {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
-        }
-        .animate-jumpy {
-          display: inline-block;
-          animation: jumpy 1.5s infinite ease-in-out;
-        }
-      `}</style>
+      <div className="divide-y divide-gray-200 dark:divide-gray-700">
+        <ToolHeader title="Wanderlist" description="Where we have been, and where we go next." />
 
-      <ToolHeader
-        title="Wanderlist"
-        description="Tracking the places we've been and the adventures ahead."
-      />
-
-      <div>
-        <div className="mb-8">
-          <div className="mb-6 flex flex-wrap items-center gap-4">
+        <section className="py-8">
+          <div role="group" aria-label="Travellers" className="flex flex-wrap gap-x-6 gap-y-3">
             {members.map((member) => {
-              const isSelected = selectedMembers.some((m) => m.name === member.name)
-              const colors = colorMap[member.color || 'indigo-500'] || colorMap['indigo-500']
+              const isPicked = picked.includes(member.name)
               return (
-                <div
+                <button
                   key={member.name}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => toggleMemberSelection(member)}
-                  onKeyDown={(e) => handleMemberKeyPress(e, member)}
-                  className={`group flex cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 transition-all duration-200 ${
-                    isSelected
-                      ? `${colors.border} bg-white shadow-lg shadow-${member.color}/10 dark:bg-gray-800`
-                      : 'border-gray-200 bg-white/70 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800/70 dark:hover:border-gray-600'
+                  type="button"
+                  aria-pressed={isPicked}
+                  onClick={() => toggle(member.name)}
+                  className={`flex items-center gap-3 rounded-full pr-3 text-lg transition-colors ${
+                    isPicked
+                      ? 'font-semibold text-gray-900 dark:text-gray-100'
+                      : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
                   }`}
                 >
-                  <div
-                    className={`relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-full transition-all duration-200 ${
-                      isSelected
-                        ? `${colors.ring} ring-4`
-                        : 'ring-2 ring-gray-300 dark:ring-gray-600'
+                  <Avatar
+                    member={member}
+                    className={`h-12 w-12 ring-2 ring-offset-2 transition dark:ring-offset-gray-900 ${
+                      isPicked
+                        ? 'ring-primary-600 dark:ring-primary-500'
+                        : 'opacity-60 ring-transparent grayscale'
                     }`}
-                  >
-                    {member.avatar ? (
-                      <img
-                        src={member.avatar}
-                        alt={member.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gray-200 text-sm font-bold text-gray-600 dark:bg-gray-600 dark:text-gray-300">
-                        {member.name
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .toUpperCase()
-                          .substring(0, 2)}
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <p
-                      className={`text-sm font-semibold ${
-                        isSelected
-                          ? 'text-gray-900 dark:text-gray-100'
-                          : 'text-gray-600 dark:text-gray-400'
-                      }`}
-                    >
-                      {member.name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {member.visited?.world?.length || 0} countries &middot;{' '}
-                      {member.visited?.indonesia?.length || 0} provinces
-                    </p>
-                  </div>
-                  {isSelected && (
-                    <div
-                      className={`ml-auto flex h-6 w-6 items-center justify-center rounded-full ${colors.bg}`}
-                    >
-                      <svg
-                        className="h-3.5 w-3.5 text-white"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={3}
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                  )}
-                </div>
+                  />
+                  {member.name}
+                </button>
               )
             })}
           </div>
-
-          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-100 text-primary-600 dark:bg-primary-900/50 dark:text-primary-400">
-                  <svg
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                    {worldVisited}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    of {nations.length} countries visited
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
-                <div
-                  className="h-full rounded-full bg-primary-500 transition-all duration-500"
-                  style={{ width: `${(worldVisited / nations.length) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-400">
-                  <svg
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                    {indonesiaVisited}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    of {provinces.length} provinces visited
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
-                <div
-                  className="h-full rounded-full bg-amber-500 transition-all duration-500"
-                  style={{ width: `${(indonesiaVisited / provinces.length) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400">
-                  <svg
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                    {
-                      new Set(
-                        selectedMembers.flatMap((m) => [
-                          ...(m.visited?.world || []),
-                          ...(m.visited?.indonesia || []),
-                        ])
-                      ).size
-                    }
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    total destinations visited
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div className="mt-6">
+            <Sentence>
+              {listOf(selected.map(({ name }) => name))} {selected.length > 1 ? 'have' : 'has'} been
+              to{' '}
+              <Answer>
+                {countries} {countries === 1 ? 'country' : 'countries'}
+              </Answer>{' '}
+              and{' '}
+              <Answer>
+                {countBeen('indonesia')} of the {provinces.length} provinces
+              </Answer>{' '}
+              in Indonesia.
+            </Sentence>
           </div>
+        </section>
 
-          <div className="mb-8 flex flex-wrap items-center gap-4 rounded-xl border border-gray-200 bg-white/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
-            <div className="flex items-center gap-2">
-              <span className="inline-block animate-jumpy rounded-md bg-gray-500 px-2 py-0.5 text-[10px] font-bold text-white">
-                Visited
-              </span>
-              <span className="text-sm text-gray-600 dark:text-gray-400">Been there</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-block animate-jumpy rounded-md border border-dashed border-gray-400 px-2 py-0.5 text-[10px] font-bold text-gray-500 dark:border-gray-500 dark:text-gray-400">
-                Planned
-              </span>
-              <span className="text-sm text-gray-600 dark:text-gray-400">Next stop</span>
-            </div>
+        <section className="py-8">
+          <Heading>Indonesia</Heading>
+          <ProvinceMap provinces={provinces} members={selected} />
+          <div className="mt-6">
+            <Places places={provinces} members={selected} area="indonesia" />
           </div>
+        </section>
 
-          <div className="mb-8 flex flex-wrap items-center gap-2">
-            {(['all', 'tracked'] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setFilter(option)}
-                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-                  filter === option
-                    ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
-                    : 'border border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400'
-                }`}
-              >
-                {option === 'all' ? 'All' : 'Visited & Want to go'}
-              </button>
-            ))}
-          </div>
+        <section className="py-8">
+          <Heading>The world</Heading>
+          <Places places={nations} members={selected} area="world" />
+        </section>
 
-          {selectedMembers.length > 0 && (
-            <div className="mb-16 grid grid-cols-1 gap-10 lg:grid-cols-2">
-              <section>
-                <h2 className="mb-5 text-xl font-bold text-gray-900 dark:text-gray-100">
-                  World Nations
-                  <span className="ml-2 text-sm font-normal text-gray-500">
-                    ({worldVisited}/{nations.length})
-                  </span>
-                </h2>
-                <div className="space-y-1.5 lg:max-h-[48rem] lg:overflow-y-auto lg:pr-1">
-                  {nations
-                    .filter((nation) => {
-                      const visited = !!getVisitingMember(nation.code, 'world')
-                      const planned = !!getPlanningMember(nation.code, 'world') && !visited
-                      return filter === 'all' || visited || planned
-                    })
-                    .map((nation) => {
-                      const visitingMember = getVisitingMember(nation.code, 'world')
-                      const planningMember = getPlanningMember(nation.code, 'world')
-                      const visited = !!visitingMember
-                      const planned = !!planningMember && !visited
-                      const colors =
-                        colorMap[visitingMember?.color || planningMember?.color || 'indigo-500']
-
-                      return (
-                        <div
-                          key={nation.code}
-                          className={`flex items-center justify-between rounded-lg px-4 py-2.5 transition-colors ${
-                            visited || planned
-                              ? 'bg-gray-50 dark:bg-gray-800/80'
-                              : 'text-gray-500 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800/50'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2 text-sm">
-                            <span className="text-base">{getFlagEmoji(nation.code)}</span>
-                            <span>{nation.name}</span>
-                          </span>
-                          {visited && (
-                            <span
-                              className={`animate-jumpy rounded-md ${colors.bg} px-2 py-0.5 text-[10px] font-bold text-white`}
-                            >
-                              Visited
-                            </span>
-                          )}
-                          {planned && (
-                            <span
-                              className={`animate-jumpy rounded-md border border-dashed ${colors.border} ${colors.text} px-2 py-0.5 text-[10px] font-bold`}
-                            >
-                              Planned
-                            </span>
-                          )}
-                        </div>
-                      )
-                    })}
-                </div>
-              </section>
-
-              <section>
-                <h2 className="mb-5 text-xl font-bold text-gray-900 dark:text-gray-100">
-                  Indonesian Provinces
-                  <span className="ml-2 text-sm font-normal text-gray-500">
-                    ({indonesiaVisited}/{provinces.length})
-                  </span>
-                </h2>
-                <div className="space-y-1.5 lg:max-h-[48rem] lg:overflow-y-auto lg:pr-1">
-                  {provinces
-                    .filter((province) => {
-                      const visited = !!getVisitingMember(province.code, 'indonesia')
-                      const planned = !!getPlanningMember(province.code, 'indonesia') && !visited
-                      return filter === 'all' || visited || planned
-                    })
-                    .map((province) => {
-                      const visitingMember = getVisitingMember(province.code, 'indonesia')
-                      const planningMember = getPlanningMember(province.code, 'indonesia')
-                      const visited = !!visitingMember
-                      const planned = !!planningMember && !visited
-                      const colors =
-                        colorMap[visitingMember?.color || planningMember?.color || 'indigo-500']
-
-                      return (
-                        <div
-                          key={province.code}
-                          className={`flex items-center justify-between rounded-lg px-4 py-2.5 transition-colors ${
-                            visited || planned
-                              ? 'bg-gray-50 dark:bg-gray-800/80'
-                              : 'text-gray-500 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800/50'
-                          }`}
-                        >
-                          <span className="text-sm">{province.name}</span>
-                          {visited && (
-                            <span
-                              className={`animate-jumpy rounded-md ${colors.bg} px-2 py-0.5 text-[10px] font-bold text-white`}
-                            >
-                              Visited
-                            </span>
-                          )}
-                          {planned && (
-                            <span
-                              className={`animate-jumpy rounded-md border border-dashed ${colors.border} ${colors.text} px-2 py-0.5 text-[10px] font-bold`}
-                            >
-                              Planned
-                            </span>
-                          )}
-                        </div>
-                      )
-                    })}
-                </div>
-              </section>
+        {photos.length > 0 && (
+          <section className="py-8">
+            <Heading>Photos</Heading>
+            <div className="mt-6">
+              <PhotoGallery photos={photos} />
             </div>
-          )}
-
-          {uniquePhotos.length > 0 && (
-            <section className="mb-16">
-              <div className="mb-6 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-900/50 dark:text-primary-400">
-                  <svg
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-                    Photo Gallery
-                  </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {uniquePhotos.length} memories from our travels
-                  </p>
-                </div>
-              </div>
-              <PhotoGallery photos={uniquePhotos} />
-            </section>
-          )}
-        </div>
+          </section>
+        )}
       </div>
-    </div>
+    </>
   )
 }
-
-export default WorldChecks

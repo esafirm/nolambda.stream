@@ -5,23 +5,6 @@ module.exports = {
   experimental: {
     optimizeUniversalDefaults: true,
   },
-  safelist: [
-    'text-indigo-500',
-    'text-green-500',
-    'text-pink-500',
-    'ring-indigo-500',
-    'ring-green-500',
-    'ring-pink-500',
-    'bg-indigo-500',
-    'bg-green-500',
-    'bg-pink-500',
-    'border-indigo-500',
-    'border-green-500',
-    'border-pink-500',
-    'shadow-indigo-500/10',
-    'shadow-green-500/10',
-    'shadow-pink-500/10',
-  ],
   content: [
     './pages/**/*.js',
     './pages/**/*.tsx',

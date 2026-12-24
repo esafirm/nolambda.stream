@@ -51,25 +51,26 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ photos }) => {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, index) => (
-          <button
-            key={index}
-            onClick={() => openLightbox(index)}
-            className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-          >
-            <img
-              src={sized(photo.url, 800)}
-              alt={photo.caption}
-              className="h-full w-full object-cover transition-all duration-500 group-hover:scale-110"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            <div className="absolute bottom-0 left-0 right-0 translate-y-2 px-3 pb-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-              <p className="truncate text-sm font-medium text-white">{photo.caption}</p>
-              <p className="truncate text-xs text-gray-300">{photo.location}</p>
-            </div>
-          </button>
+          <figure key={index}>
+            <button
+              type="button"
+              onClick={() => openLightbox(index)}
+              className="block aspect-[4/3] w-full overflow-hidden rounded-md bg-gray-200 transition-opacity hover:opacity-90 dark:bg-gray-700"
+            >
+              <img
+                src={sized(photo.url, 800)}
+                alt={photo.caption}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </button>
+            <figcaption className="mt-2 text-gray-600 dark:text-gray-400">
+              {photo.caption}
+            </figcaption>
+          </figure>
         ))}
       </div>
 
@@ -145,6 +146,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ photos }) => {
             <img
               src={sized(photos[selectedIndex].url, 2400)}
               alt={photos[selectedIndex].caption}
+              referrerPolicy="no-referrer"
               className="max-h-[85vh] max-w-full rounded-lg object-contain shadow-2xl"
             />
           </div>

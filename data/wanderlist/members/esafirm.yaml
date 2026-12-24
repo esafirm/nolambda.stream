@@ -1,6 +1,5 @@
 name: Esa
 avatar: /static/images/wanderlist/esafirm.webp
-color: indigo-500
 visited:
   world:
     - ID
