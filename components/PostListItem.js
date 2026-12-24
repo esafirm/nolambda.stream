@@ -17,7 +17,7 @@ export default function PostListItem({ post, headingLevel = 'h2' }) {
           </dd>
         </dl>
         <div className="space-y-3 xl:col-span-3">
-          <Heading className="text-2xl font-bold leading-8 tracking-tight">
+          <Heading className="text-2xl font-semibold leading-8 tracking-tight">
             <Link
               href={`/posts/${slug}`}
               className="text-gray-900 transition-colors hover:text-primary-700 dark:text-gray-100 dark:hover:text-primary-400"

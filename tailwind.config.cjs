@@ -49,7 +49,8 @@ module.exports = {
         14: '3.5rem',
       },
       fontFamily: {
-        sans: ['var(--font-inter)', ...defaultTheme.fontFamily.sans],
+        sans: ['var(--font-sans)', ...defaultTheme.fontFamily.sans],
+        mono: ['var(--font-mono)', ...defaultTheme.fontFamily.mono],
       },
       colors: {
         primary: colors.teal,
@@ -58,6 +59,8 @@ module.exports = {
       typography: (theme) => ({
         DEFAULT: {
           css: {
+            // Plex runs narrower and lighter than most sans fonts, so long text gets 17px
+            fontSize: '1.0625rem',
             color: theme('colors.gray.700'),
             a: {
               color: theme('colors.primary.700'),
