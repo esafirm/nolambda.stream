@@ -4,9 +4,6 @@ import siteMetadata from '@/data/siteMetadata'
 import talks from '@/data/talks'
 import PageLayout from '@/layouts/PageLayout'
 
-// Talks before this year are folded, so the page opens on the recent ones.
-const FOLD_BEFORE = 2022
-
 const frontMatter = {
   title: 'Talks & Workshops',
   summary: 'Conference talks, meetups and workshops I have given, newest first.',
@@ -14,14 +11,10 @@ const frontMatter = {
 
 const yearOf = (talk) => Number(talk.date.slice(0, 4))
 
-const groupByYear = (items) =>
-  [...new Set(items.map(yearOf))].map((year) => ({
-    year,
-    items: items.filter((talk) => yearOf(talk) === year),
-  }))
-
-const recentTalks = talks.filter((talk) => yearOf(talk) >= FOLD_BEFORE)
-const earlierTalks = talks.filter((talk) => yearOf(talk) < FOLD_BEFORE)
+const talksByYear = [...new Set(talks.map(yearOf))].map((year) => ({
+  year,
+  items: talks.filter((talk) => yearOf(talk) === year),
+}))
 
 // The year is already the group heading. The day is left out when it is unknown (YYYY-MM).
 const formatDay = (date) =>
@@ -84,35 +77,22 @@ function TalkItem({ talk }) {
   )
 }
 
-function TalksByYear({ items }) {
-  return groupByYear(items).map(({ year, items: yearTalks }) => (
-    <section key={year} className="py-6 md:flex md:gap-8">
-      <h2 className="w-20 shrink-0 text-2xl font-bold leading-8 tracking-tight text-gray-900 dark:text-gray-100 md:pt-3">
-        {year}
-      </h2>
-      <ul className="min-w-0 flex-1 divide-y divide-gray-100 dark:divide-gray-800">
-        {yearTalks.map((talk) => (
-          <TalkItem key={`${talk.date} ${talk.title}`} talk={talk} />
-        ))}
-      </ul>
-    </section>
-  ))
-}
-
 export default function Talks() {
   return (
     <PageLayout frontMatter={frontMatter}>
       <div className="not-prose -mt-8 divide-y divide-gray-200 dark:divide-gray-700">
-        <TalksByYear items={recentTalks} />
-        <details className="py-6">
-          <summary className={`cursor-pointer ${linkStyle}`}>
-            {earlierTalks.length} earlier talks, {yearOf(earlierTalks[earlierTalks.length - 1])} to{' '}
-            {yearOf(earlierTalks[0])}
-          </summary>
-          <div className="mt-2 divide-y divide-gray-200 dark:divide-gray-700">
-            <TalksByYear items={earlierTalks} />
-          </div>
-        </details>
+        {talksByYear.map(({ year, items }) => (
+          <section key={year} className="py-6 md:flex md:gap-8">
+            <h2 className="w-20 shrink-0 text-2xl font-bold leading-8 tracking-tight text-gray-900 dark:text-gray-100 md:pt-3">
+              {year}
+            </h2>
+            <ul className="min-w-0 flex-1 divide-y divide-gray-100 dark:divide-gray-800">
+              {items.map((talk) => (
+                <TalkItem key={`${talk.date} ${talk.title}`} talk={talk} />
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </PageLayout>
   )
