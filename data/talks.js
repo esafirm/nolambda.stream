@@ -12,7 +12,10 @@ const talks = [
     event: 'DevFest GDG Bandung 2026',
     title: 'Engineers Design Now, Designers Code Now. Good Luck.',
     partners: [antonius],
-    links: [{ label: 'Event', url: 'https://tickets.gdgbandung.com/devfest-gdg-bandung-2026' }],
+    links: [
+      { label: 'Slides', url: 'https://pptdevfest.ryoodesign.com/' },
+      { label: 'Event', url: 'https://tickets.gdgbandung.com/devfest-gdg-bandung-2026' },
+    ],
   },
   {
     date: '2026-12-03',
