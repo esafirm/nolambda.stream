@@ -1131,7 +1131,7 @@ export default function FireCalculator() {
                     </div>
                     <div className="mt-3">
                       <div className="text-xs text-gray-500">Retirement Corpus Needed</div>
-                      <div className="mt-0.5 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl md:text-4xl">
+                      <div className="mt-0.5 text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 break-words sm:text-3xl md:text-4xl lg:text-3xl xl:text-4xl">
                         {formatIDR(activeFireNumber)}
                       </div>
                       <div className="mt-0.5 text-xs text-gray-400">
