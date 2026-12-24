@@ -100,3 +100,45 @@ html {
     visibility: hidden;
   }
 }
+
+/* An argument in the code that you can change: a text field or a select, made to look like code */
+.code-slot {
+  max-width: 100%;
+  margin: 0 0.1em;
+  padding: 0 0.35em;
+  border: 0;
+  border-radius: 0.25rem;
+  background: theme('colors.gray.700');
+  box-shadow: inset 0 -2px currentColor;
+  font: inherit;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+input.code-slot {
+  cursor: text;
+}
+
+.code-slot:hover {
+  background: theme('colors.gray.600');
+}
+
+.code-slot:focus {
+  border: 0;
+  box-shadow: inset 0 -2px currentColor;
+}
+
+.code-slot:focus-visible {
+  outline: 2px solid theme('colors.primary.500');
+  outline-offset: 2px;
+}
+
+.code-slot::placeholder {
+  color: theme('colors.gray.300');
+  opacity: 1;
+}
+
+/* The reset next to the count does this */
+.code-slot::-webkit-search-cancel-button {
+  display: none;
+}

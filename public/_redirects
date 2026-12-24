@@ -11,3 +11,6 @@
 /tags/android-development /tags/android 308
 /tags/gastby/* /tags/gatsby/:splat 308
 /tags/android-development/* /tags/android/:splat 308
+
+# The post list is one page now
+/posts/page/* /posts 308

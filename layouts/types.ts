@@ -24,11 +24,6 @@ export interface PostNav {
   slug: string
 }
 
-export interface Pagination {
-  currentPage: number
-  totalPages: number
-}
-
 export interface AuthorFrontMatter {
   name: string
   avatar: string

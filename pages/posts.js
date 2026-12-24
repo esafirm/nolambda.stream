@@ -1,31 +1,37 @@
 import { getAllFilesFrontMatter } from '@/lib/mdx'
 import siteMetadata from '@/data/siteMetadata'
-import ListLayout from '@/layouts/ListLayout'
+import PostProgram from '@/components/PostProgram'
 import { PageSEO } from '@/components/SEO'
-
-export const POSTS_PER_PAGE = 5
 
 export async function getStaticProps() {
   const posts = await getAllFilesFrontMatter('posts')
-  const initialDisplayPosts = posts.slice(0, POSTS_PER_PAGE)
-  const pagination = {
-    currentPage: 1,
-    totalPages: Math.ceil(posts.length / POSTS_PER_PAGE),
-  }
 
-  return { props: { initialDisplayPosts, posts, pagination } }
+  return {
+    props: {
+      posts: posts.map(({ slug, date, title, tags = [], summary = '' }) => ({
+        slug,
+        date,
+        title,
+        tags,
+        summary,
+      })),
+    },
+  }
 }
 
-export default function Blog({ posts, initialDisplayPosts, pagination }) {
+export default function Blog({ posts }) {
   return (
     <>
       <PageSEO title={`Blog - ${siteMetadata.author}`} description={siteMetadata.description} />
-      <ListLayout
-        posts={posts}
-        initialDisplayPosts={initialDisplayPosts}
-        pagination={pagination}
-        title="All Posts"
-      />
+      <div className="space-y-2 pb-8 pt-6 md:space-y-5">
+        <h1 className="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14">
+          All Posts
+        </h1>
+        <p className="text-lg leading-7 text-gray-600 dark:text-gray-400">
+          Type in the code or pick a year to filter them.
+        </p>
+      </div>
+      <PostProgram posts={posts} />
     </>
   )
 }

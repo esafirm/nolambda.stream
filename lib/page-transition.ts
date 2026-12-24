@@ -8,15 +8,12 @@ type Navigation = { from: string; to: string }
 const pathOf = (url: string) =>
   new URL(url, window.location.origin).pathname.replace(/\/$/, '') || '/'
 
-const listPage = (path: string) =>
-  path === '/posts' ? 1 : Number(path.match(/^\/posts\/page\/(\d+)$/)?.[1] ?? 0)
-
 const sectionOf = (path: string) =>
   headerNavLinks.findIndex((link) => isActivePath(path, link.href))
 
 const depthOf = (path: string) => {
   if (path === '/') return 0
-  return listPage(path) || headerNavLinks.some((link) => link.href === path) ? 1 : 2
+  return headerNavLinks.some((link) => link.href === path) ? 1 : 2
 }
 
 // Opening something goes in, leaving it goes out. Pages side by side move sideways.
@@ -24,8 +21,7 @@ function directionOf({ from, to }: Navigation): Direction {
   const deeper = depthOf(to) - depthOf(from)
   if (deeper) return deeper > 0 ? 'in' : 'out'
   if (depthOf(to) !== 1) return 'in'
-  const further = sectionOf(to) - sectionOf(from) || listPage(to) - listPage(from)
-  return further > 0 ? 'next' : 'prev'
+  return sectionOf(to) > sectionOf(from) ? 'next' : 'prev'
 }
 
 const onScreen = (el: Element) => {

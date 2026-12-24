@@ -1,18 +1,8 @@
 import { useEffect, useState } from 'react'
-import { IBM_Plex_Mono } from 'next/font/google'
 import Link from '@/components/Link'
+import plexMono from '@/lib/plexMono'
 import Headline from './Headline'
 import Intro from './Intro'
-
-// The code is the first thing on the page, so its font is preloaded with it. lib/fonts.js sets up
-// the same font for the posts, without a preload.
-const plexMono = IBM_Plex_Mono({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-  fallback: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
-  adjustFontFallback: false,
-})
 
 const REVERT_AFTER = 2200
 export const COUNT = 7
