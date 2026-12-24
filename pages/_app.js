@@ -11,9 +11,11 @@ import Analytics from '@/components/analytics'
 import LayoutWrapper from '@/components/LayoutWrapper'
 import { fontVariables } from '@/lib/fonts'
 import { installPageTransitions } from '@/lib/page-transition'
+import { rescueStuckNavigation } from '@/lib/stuck-navigation'
 
 export default function App({ Component, pageProps }) {
   useEffect(installPageTransitions, [])
+  useEffect(rescueStuckNavigation, [])
 
   return (
     <ThemeProvider attribute="class" defaultTheme={siteMetadata.theme}>
