@@ -1,15 +1,20 @@
 import '@/css/tailwind.css'
 import '@/css/prism.css'
+import '@/css/page-transition.css'
 
 import { ThemeProvider } from 'next-themes'
 import Head from 'next/head'
+import { useEffect } from 'react'
 
 import siteMetadata from '@/data/siteMetadata'
 import Analytics from '@/components/analytics'
 import LayoutWrapper from '@/components/LayoutWrapper'
 import { fontVariables } from '@/lib/fonts'
+import { installPageTransitions } from '@/lib/page-transition'
 
 export default function App({ Component, pageProps }) {
+  useEffect(installPageTransitions, [])
+
   return (
     <ThemeProvider attribute="class" defaultTheme={siteMetadata.theme}>
       <Head>

@@ -29,7 +29,10 @@ function RecurringTag({ tag, years }) {
   return (
     <li>
       <Link href={`/tags/${tag.slug}`} className={`group py-2.5 ${rowGrid}`}>
-        <span className="text-xl font-bold leading-7 tracking-tight text-gray-900 transition-colors group-hover:text-primary-700 dark:text-gray-100 dark:group-hover:text-primary-400">
+        <span
+          data-title
+          className="text-xl font-bold leading-7 tracking-tight text-gray-900 transition-colors group-hover:text-primary-700 dark:text-gray-100 dark:group-hover:text-primary-400"
+        >
           {tag.name}
         </span>
         <span className="text-right tabular-nums text-gray-500 dark:text-gray-400 md:col-start-3">

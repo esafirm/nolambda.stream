@@ -1,0 +1,100 @@
+/* Page transitions. lib/page-transition.ts sets [data-nav] while one runs, so nothing here
+   touches a page at rest. */
+
+html[data-nav='in'] {
+  --nav-y: 20px;
+}
+
+html[data-nav='out'] {
+  --nav-y: -20px;
+}
+
+html[data-nav='next'] {
+  --nav-x: 32px;
+}
+
+html[data-nav='prev'] {
+  --nav-x: -32px;
+}
+
+/* The header stays put while the page changes under it */
+[data-nav] .vt-brand {
+  view-transition-name: brand;
+}
+
+[data-nav] .vt-menu {
+  view-transition-name: menu;
+}
+
+/* Only between two sections. The home page has no marker, so there it stays part of the menu. */
+[data-nav-marker] .vt-marker {
+  view-transition-name: marker;
+}
+
+/* The title in a list and the title of its page are one element that moves */
+[data-morph] {
+  view-transition-name: page-title;
+}
+
+a[data-morph] {
+  display: inline-block;
+}
+
+:is(h1, h2, h3, [data-title])[data-morph] {
+  width: fit-content;
+}
+
+.text-center h1[data-morph] {
+  margin-inline: auto;
+}
+
+/* Pages can have their own ground colour. It blends behind them, so no edge shows as they move. */
+::view-transition {
+  background-color: var(--nav-to);
+  animation: page-ground 250ms ease-out;
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-old(page-title):only-child {
+  animation: page-out 100ms ease-in both;
+}
+
+::view-transition-new(root),
+::view-transition-new(page-title):only-child {
+  animation: page-in 380ms 80ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+::view-transition-group(brand),
+::view-transition-group(menu),
+::view-transition-group(marker),
+::view-transition-group(page-title) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The two titles wrap differently, so swap them early instead of showing both along the way */
+::view-transition-old(page-title),
+::view-transition-new(page-title) {
+  animation-duration: 120ms;
+}
+
+@keyframes page-ground {
+  from {
+    background-color: var(--nav-from);
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--nav-x, 0px) * -0.5), calc(var(--nav-y, 0px) * -0.5));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--nav-x, 0px), var(--nav-y, 0px));
+  }
+}

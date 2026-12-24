@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
       }
     : { output: 'export' }),
   reactStrictMode: true,
+  experimental: {
+    // The browser restores scroll before a page transition has swapped the page, so Next does it.
+    // Next skips reloads. A script in _document.tsx covers those.
+    scrollRestoration: true,
+  },
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   images: {
     // A static export has no server to resize images

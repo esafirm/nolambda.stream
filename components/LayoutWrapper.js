@@ -24,11 +24,11 @@ const LayoutWrapper = ({ children }) => {
           <Link
             href="/"
             aria-label={`${siteMetadata.headerTitle}, home`}
-            className="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100 sm:text-2xl"
+            className="vt-brand text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100 sm:text-2xl"
           >
             {siteMetadata.headerTitle}
           </Link>
-          <div className="flex items-center text-base leading-5">
+          <div className="vt-menu flex items-center text-base leading-5">
             <nav aria-label="Main" className="hidden sm:flex sm:items-center sm:gap-1">
               {headerNavLinks.map((link) => {
                 const active = isActivePath(asPath, link.href)
@@ -37,13 +37,19 @@ const LayoutWrapper = ({ children }) => {
                     key={link.title}
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`rounded-md px-3 py-2 font-medium transition-colors ${
+                    className={`relative rounded-md px-3 py-2 font-medium transition-colors ${
                       active
                         ? 'text-primary-700 dark:text-primary-500'
                         : 'text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100'
                     }`}
                   >
                     {link.title}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="vt-marker absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary-600 dark:bg-primary-500"
+                      />
+                    )}
                   </Link>
                 )
               })}
