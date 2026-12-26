@@ -1,10 +1,16 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import siteMetadata from '@/data/siteMetadata'
+import { ogImagePath } from '@/lib/og-image'
 
-const CommonSEO = ({ title, description, ogType, ogImage, twImage, canonicalUrl }) => {
+// The image of a page is made at build time by scripts/og
+const ogImageOf = (path) => siteMetadata.siteUrl + ogImagePath(path)
+
+const CommonSEO = ({ title, description, ogType, canonicalUrl }) => {
   // Without the query. A filtered post list is still the same page.
-  const url = siteMetadata.siteUrl + useRouter().asPath.split(/[?#]/)[0]
+  const path = useRouter().asPath.split(/[?#]/)[0]
+  const url = siteMetadata.siteUrl + path
+  const image = ogImageOf(path)
   return (
     <Head>
       <title>{title}</title>
@@ -15,16 +21,14 @@ const CommonSEO = ({ title, description, ogType, ogImage, twImage, canonicalUrl 
       <meta property="og:site_name" content={siteMetadata.title} />
       <meta property="og:description" content={description} />
       <meta property="og:title" content={title} />
-      {Array.isArray(ogImage) ? (
-        ogImage.map(({ url }) => <meta property="og:image" content={url} key={url} />)
-      ) : (
-        <meta property="og:image" content={ogImage} key={ogImage} />
-      )}
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content={siteMetadata.twitter} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={twImage} />
+      <meta name="twitter:image" content={image} />
       <link rel="canonical" href={canonicalUrl ? canonicalUrl : url} />
     </Head>
   )
@@ -34,43 +38,16 @@ const CommonSEO = ({ title, description, ogType, ogImage, twImage, canonicalUrl 
  * @param {object} props
  * @param {string} props.title
  * @param {string} [props.description]
- * @param {string} [props.ogImage]
  */
-export const PageSEO = ({ title, description, ogImage }) => {
-  const ogImageUrl = ogImage
-    ? ogImage.includes('http')
-      ? ogImage
-      : siteMetadata.siteUrl + ogImage
-    : siteMetadata.siteUrl + siteMetadata.socialBanner
-  const twImageUrl = ogImage
-    ? ogImage.includes('http')
-      ? ogImage
-      : siteMetadata.siteUrl + ogImage
-    : siteMetadata.siteUrl + siteMetadata.socialBanner
-  return (
-    <CommonSEO
-      title={title}
-      description={description}
-      ogType="website"
-      ogImage={ogImageUrl}
-      twImage={twImageUrl}
-    />
-  )
-}
+export const PageSEO = ({ title, description }) => (
+  <CommonSEO title={title} description={description} ogType="website" />
+)
 
 export const TagSEO = ({ title, description }) => {
-  const ogImageUrl = siteMetadata.siteUrl + siteMetadata.socialBanner
-  const twImageUrl = siteMetadata.siteUrl + siteMetadata.socialBanner
   const router = useRouter()
   return (
     <>
-      <CommonSEO
-        title={title}
-        description={description}
-        ogType="website"
-        ogImage={ogImageUrl}
-        twImage={twImageUrl}
-      />
+      <CommonSEO title={title} description={description} ogType="website" />
       <Head>
         <link
           rel="alternate"
@@ -83,33 +60,9 @@ export const TagSEO = ({ title, description }) => {
   )
 }
 
-export const BlogSEO = ({
-  authorDetails,
-  title,
-  summary,
-  date,
-  lastmod,
-  url,
-  images = [],
-  canonicalUrl,
-}) => {
-  const router = useRouter()
+export const BlogSEO = ({ authorDetails, title, summary, date, lastmod, url, canonicalUrl }) => {
   const publishedAt = new Date(date).toISOString()
   const modifiedAt = new Date(lastmod || date).toISOString()
-  let imagesArr =
-    images.length === 0
-      ? [siteMetadata.socialBanner]
-      : typeof images === 'string'
-      ? [images]
-      : images
-
-  const featuredImages = imagesArr.map((img) => {
-    return {
-      '@type': 'ImageObject',
-      url: img.includes('http') ? img : siteMetadata.siteUrl + img,
-    }
-  })
-
   let authorList
   if (authorDetails) {
     authorList = authorDetails.map((author) => {
@@ -133,7 +86,7 @@ export const BlogSEO = ({
       '@id': url,
     },
     headline: title,
-    image: featuredImages,
+    image: { '@type': 'ImageObject', url: ogImageOf(url.replace(siteMetadata.siteUrl, '')) },
     datePublished: publishedAt,
     dateModified: modifiedAt,
     author: authorList,
@@ -148,18 +101,9 @@ export const BlogSEO = ({
     description: summary,
   }
 
-  const twImageUrl = featuredImages[0].url
-
   return (
     <>
-      <CommonSEO
-        title={title}
-        description={summary}
-        ogType="article"
-        ogImage={featuredImages}
-        twImage={twImageUrl}
-        canonicalUrl={canonicalUrl}
-      />
+      <CommonSEO title={title} description={summary} ogType="article" canonicalUrl={canonicalUrl} />
       <Head>
         {date && <meta property="article:published_time" content={publishedAt} />}
         {lastmod && <meta property="article:modified_time" content={modifiedAt} />}

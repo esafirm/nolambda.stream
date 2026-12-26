@@ -17,6 +17,7 @@ serveo_final.txt
 serveo_output_new.txt
 /out/
 public/sitemap.xml
+/public/static/og/
 .vercel
 
 # production

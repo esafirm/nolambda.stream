@@ -22,6 +22,14 @@ pnpm dev
 For more, read the `package.json`
 ```
 
+### Images for link previews
+
+Every page has its own Open Graph image. `scripts/og` draws them in `pnpm build` and puts them in `public/static/og`, which is not committed. Posts and tags get one automatically. A new page needs a card in `scripts/og/index.jsx`, and the build fails without it.
+
+```
+pnpm og   # only the images, to look at them
+```
+
 ### API and deploy
 
 The site is a static export served by a Cloudflare Worker. The stock price API lives in `worker/`, headers and redirects in `public/_headers` and `public/_redirects`.

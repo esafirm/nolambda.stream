@@ -10,7 +10,8 @@
     "dev:api": "mkdir -p out && wrangler dev --port 8787",
     "dev:expose": "concurrently \"pnpm run dev\" \"lt --port 3500\"",
     "dev:tunnel": "lt --port 3500",
-    "build": "next build && node ./scripts/generate-sitemap && cp -R public/. out/",
+    "build": "next build && node ./scripts/generate-sitemap && pnpm og && cp -R public/. out/",
+    "og": "esbuild scripts/og/index.jsx --bundle --packages=external --platform=node --format=esm --jsx=automatic --log-level=warning --outfile=.next/og.mjs && node .next/og.mjs",
     "serve": "wrangler dev",
     "deploy": "pnpm build && wrangler deploy",
     "analyze": "cross-env ANALYZE=true next build",
@@ -43,6 +44,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@types/node": "^18.15.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",

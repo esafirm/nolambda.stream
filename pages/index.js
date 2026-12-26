@@ -1,8 +1,9 @@
-import LongWayHero, { COUNT, TYPES } from '@/components/home/LongWayHero'
+import LongWayHero, { TYPES } from '@/components/home/LongWayHero'
 import Link from '@/components/Link'
 import { PageSEO } from '@/components/SEO'
 import siteMetadata from '@/data/siteMetadata'
 import talks from '@/data/talks'
+import { COUNT } from '@/lib/long-way-program'
 import { dateSortDesc, getAllFilesFrontMatter } from '@/lib/mdx'
 
 const tools = [

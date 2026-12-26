@@ -5,6 +5,7 @@ import { Answer, Heading, Sentence } from '@/components/Sentence'
 import ToolHeader from '@/components/ToolHeader'
 import siteMetadata from '@/data/siteMetadata'
 import { listOf } from '@/lib/format'
+import { PROVINCE_MAP } from '@/lib/province-map'
 import { getWanderlist, type Member, type Place } from '@/lib/wanderlist'
 
 interface WanderlistProps {
@@ -15,48 +16,6 @@ interface WanderlistProps {
 
 export async function getStaticProps() {
   return { props: getWanderlist() }
-}
-
-// Each province as a square, roughly where it is. [column, row], from Aceh to Papua.
-const PROVINCE_MAP: Record<string, [number, number]> = {
-  AC: [1, 1],
-  SU: [2, 2],
-  RI: [3, 2],
-  KR: [5, 2],
-  SB: [2, 3],
-  JA: [4, 3],
-  BB: [5, 3],
-  BE: [3, 4],
-  SS: [4, 4],
-  LA: [4, 5],
-  BT: [5, 6],
-  JK: [6, 6],
-  JB: [7, 6],
-  JT: [8, 6],
-  JI: [9, 6],
-  YO: [8, 7],
-  BA: [10, 7],
-  NB: [11, 7],
-  NT: [12, 7],
-  KU: [9, 1],
-  KB: [7, 2],
-  KI: [9, 2],
-  KT: [8, 3],
-  KS: [9, 3],
-  SA: [13, 2],
-  GO: [12, 2],
-  ST: [11, 3],
-  SR: [11, 4],
-  SG: [12, 4],
-  SN: [11, 5],
-  MU: [15, 2],
-  MA: [14, 4],
-  PD: [16, 3],
-  PB: [17, 3],
-  PA: [19, 3],
-  PG: [18, 4],
-  PE: [19, 4],
-  PS: [19, 5],
 }
 
 type Area = 'world' | 'indonesia'
